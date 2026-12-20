@@ -1,0 +1,23 @@
+[provider_profiles.ollama]
+num_ctx = 16384
+authentication = { primary = { source = "none" } }
+base_url = "http://127.0.0.1:11434/api"
+
+[model_profiles.local]
+provider_profile = "ollama"
+base_model = "qwen3:4b"
+
+[roles]
+build = "local"
+ask = "local"
+
+[telemetry]
+enabled = false
+[feedback]
+uploads_enabled = false
+[traces]
+uploads_enabled = false
+[diagnostics]
+report_uploads_enabled = false
+[skills]
+show_list = false

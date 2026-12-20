@@ -5,3 +5,7 @@ runs/
 .DS_Store
 coverage/
 .scannerwork/
+/local/*
+!/local/config/
+/local/config/*
+!/local/config/user-settings.toml
