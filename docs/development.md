@@ -28,3 +28,4 @@ Codex supplied task specifications, integrated the modules, corrected generated 
 ### Agent discovery revision
 
 The commit introducing loop.mjs used local Tirion ask sessions on Qwen3 4B. Literal parser 7c5fec79485042a4, retry loop 45d99b0936d1b869, adapter b49b7a4d803b740e, digest 0cf98ab80879253c, outage handling 094d6d8998c57a3f and handoffs dd263849d0752ff6 were design and code drafts. Codex substantially corrected validation, retry conditions, schema forwarding, workflow integration, tests and documentation. Claude Desktop challenged the stored answers and reviewed the changes. The [recovery trace](../runs/recovery/events.jsonl) and [process log](../runs/recovery/process.log) predate this revision. The interruption was during review and earlier completed stages were preserved.
+The postal comparator follow-up came from Tirion sess_d220e0423a4f6295 after the PR scan flagged implicit sorting.
