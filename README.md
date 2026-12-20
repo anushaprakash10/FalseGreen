@@ -78,3 +78,5 @@ This uses caffeinate -i for the worker lifetime. Leave the worker, model and che
 ### Benchmark
 
 The suite includes three checkout boundaries, two postal-validation changes per supported destination and currency precision changes checked against Node Intl. The purpose is to examine explicit contracts. It does not discover arbitrary application rules. Postal examples adapt [validator.js test vectors](https://github.com/validatorjs/validator.js/blob/9ff342479591ca5a43cb30000195bcf55c1bbed9/test/validators.test.js) under the [MIT license](sample/VALIDATOR-LICENSE.txt). Where needed an invalid example was constructed by appending an exclamation mark.
+
+The overnight queue rotates among contracts with equal Sonar priority. It also tests whether refunds lose a minus sign, zero amounts disappear or one minor unit rounds to zero for each supported currency. These formatting witnesses insert the decimal separator using integer text independently of the sample's floating-point formatting. The queue is finite. The report denominator is available work, and the duration target may end a shift with unprocessed cases.

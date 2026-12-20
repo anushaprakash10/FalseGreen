@@ -16,6 +16,7 @@ export function renderLog(container,events) {
 }
 export function label(id){
   const [type,code,kind]=id.split('-');
+  if(type==='format')return code+' · '+({negative:'Refund sign',zero:'Zero balance',single:'Minor unit'})[kind];
   if(type==='currency')return code+' precision';
   if(type==='postal')return code+' postal · '+kind;
   return ({delivery:'Free shipping',returns:'Refund window',promotion:'Discount threshold'})[id]??id;
