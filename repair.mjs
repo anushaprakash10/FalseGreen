@@ -1,22 +1,41 @@
 import {tirionPath} from './paths.mjs';
-import {spawnSync} from 'node:child_process';
-export function repair(rule, suggestion) {
-  const fn=rule.split('(')[0];
-  const prompt = `Write a single line of JavaScript test code for a Node 24 ES module that uses the 'assert' module. The test should be a single assert.equal call that matches the given rule and suggestion. The rule is: ${rule}. Input hint only: ${suggestion}. Use exactly assert.equal(${fn}(...), expectedValue); The only available function is ${fn}. Do not include any prose, markdown, or extra text. Only return the test line for the exact threshold or supplied example (preserve string case and spaces), using the named function directly. /no_think`;
-  const result = spawnSync(tirionPath(), [
-    '--mode', 'ask',
-    '--deny-tool', '*',
-    '--reasoning-effort', 'none',
-    '--prompt', prompt,
-    '--format', 'result-json',
-    '--prompt-permission-mode', 'fail-on-ask'
-  ], {
-    timeout: 180000,
-    encoding: 'utf8'
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {withSchema} from './relay.mjs';
+
+import {named,normalize} from './named.mjs';
+import {argumentsFor} from './focus-schema.mjs';
+
+export function schema(item,used){
+  const types={refund:'boolean',postal:'boolean',displayUnits:'string'};
+  const specs=argumentsFor(item,used);
+  const properties=Object.fromEntries(named(item.fn).map((name,i)=>[name,specs[i]]));
+  properties.originalValue={type:types[item.fn]??'integer'};
+  return {type:'object',properties,required:Object.keys(properties),additionalProperties:false};
+}
+export async function repair(item,suggestion,feedback='',used=new Set()){
+  const format=schema(item,used);
+  const prompt=`Create one new assertion for ${item.fn}. Output only JSON fields ${format.required.join(', ')}.
+A BROKEN version replaced ${item.from} with ${item.to}. Choose input exposing that bug. Never use its output.
+Inspector: ${suggestion}
+${feedback}
+Existing tests: ${item.tests}
+CORRECT source: ${item.source}
+Business contract: ${item.rule}
+Choose arguments from ${JSON.stringify(format.properties)}. Calculate originalValue following only the CORRECT contract for your chosen arguments. /no_think`;
+  return withSchema(format,async port=>{
+    const home=mkdtempSync(resolve('local/worker-'));
+    try{
+      mkdirSync(home+'/config');
+      const config=readFileSync('local/config/user-settings.toml','utf8');
+      writeFileSync(home+'/config/user-settings.toml',config.replace(':11434/',':'+port+'/'));
+      const {stdout}=await promisify(execFile)(tirionPath(),[
+        '--mode','ask','--deny-tool','*','--reasoning-effort','none','--prompt',prompt,
+        '--format','result-json','--prompt-permission-mode','fail-on-ask'
+      ],{timeout:180000,env:{...process.env,TIRION_HOME:home}});
+      return normalize(item.fn,JSON.parse(stdout).final_text);
+    }finally{rmSync(home,{recursive:true,force:true});}
   });
-  if (result.status !== 0) {
-    throw new Error(`Command failed with status ${result.status}`);
-  }
-  const finalText = JSON.parse(result.stdout).final_text.split('</think>').at(-1).trim();
-  return finalText.replace(/^```(?:javascript|js)?\s*|```$/g, "").trim();
 }

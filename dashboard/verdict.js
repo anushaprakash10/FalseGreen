@@ -11,6 +11,6 @@ export function explain(r) {
     return {tone:'good',heading:'Success — the new test caught the bug',body};
   }
   if(codes.length===2)return {tone:'hold',heading:'Suggestion rejected before execution',
-    body:'Tirion’s suggestion did not match the rule below. We skipped it to avoid running an incorrect test.'};
+    body:'Tirion’s suggestion had an invalid format or argument type. We skipped it to avoid running an incorrect test.'};
   return {tone:'hold',heading:'Needs investigation',body:'The checks did not confirm that the test catches only the deliberate bug.'};
 }

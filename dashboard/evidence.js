@@ -32,6 +32,8 @@ export function evidence(container,r,events){
   const panel=make('div','','explanation '+tone);
   panel.append(make('strong',heading),make('p',body));
   container.append(header,panel,steps);
+  if(r.review)container.append(make('p','Reviewer · '+(r.escalated?'Escalated':'For review')+' · '+r.review));
+  if(r.attempts)container.append(make('p','Tirion attempts · '+r.attempts));
   if(r.rule)container.append(make('p',r.rule));
   if(r.from){
     const pre=make('pre');

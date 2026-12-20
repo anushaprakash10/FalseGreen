@@ -4,7 +4,9 @@ export function postalRules(fixtures) {
       const id = `postal-${locale}-${accept?'accept':'reject'}`;
       const from = 'return postalCode.default(code,destinations[country]);';
       const to = `return country === '${locale}' ? ${!accept} : postalCode.default(code,destinations[country]);`;
-      const call = `postal("${locale}", ${JSON.stringify(accept?valid:invalid)})`;
-      return {id,from,to,rule:`${call} must return ${accept} for this address.`,expected:`assert.equal(${call}, ${accept});`};
+      return {id,from,to,examples:ordered(invalid,valid),rule:`postal(country,code) validates local postal format for ${locale}. Compare ${JSON.stringify(ordered(invalid,valid))} preserving spaces.`};
     }));
+}
+export function ordered(invalid, valid) {
+  return [invalid, valid].sort((a, b) => a.localeCompare(b, 'en'));
 }

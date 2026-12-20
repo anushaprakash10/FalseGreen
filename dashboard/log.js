@@ -9,14 +9,14 @@ export function renderLog(container,events) {
     const row=element('div','','log-row');
     const time=element('time',event.timestamp.slice(11,19));
     time.title=event.timestamp;
-    row.append(time,element('strong',event.id??'Shift'),element('span',[event.stage,event.event,event.gate].filter(Boolean).join(' · ')));
+    row.append(time,element('strong',event.id??'Shift'),element('span',[event.stage,event.event,event.gate,event.reason].filter(Boolean).join(' · ')));
     return row;
   });
   container.replaceChildren(...rows);
 }
 export function label(id){
   const [type,code,kind]=id.split('-');
-  if(type==='format')return code+' · '+({negative:'Refund sign',zero:'Zero balance',single:'Minor unit'})[kind];
+  if(type==='format')return code+' · '+({negative:'Refund sign',zero:'Zero balance',single:'Minor unit',grouping:'Grouping',refund:'Small refund',carry:'Carry',divisor:'Refund precision',scale:'Large amount',zeros:'Trailing zeros',truncate:'Truncation'})[kind];
   if(type==='currency')return code+' precision';
   if(type==='postal')return code+' postal · '+kind;
   return ({delivery:'Free shipping',returns:'Refund window',promotion:'Discount threshold'})[id]??id;

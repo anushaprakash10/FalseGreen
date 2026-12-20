@@ -4,10 +4,9 @@ export function currencyRules(codes) {
     const digits=options.maximumFractionDigits;
     return {
       id:'currency-'+code,
-      rule:`minor("${code}") must return ${digits} minor unit digits for ${code}.`,
+      rule:`minor(code) reads the precision group for ${code}.`,
       from:'return precision[code];',
-      to:`return code === "${code}" ? ${digits+1} : precision[code];`,
-      expected:`assert.equal(minor("${code}"), ${digits});`
+      to:`return code === "${code}" ? ${digits+1} : precision[code];`
     };
   });
 }

@@ -1,5 +1,38 @@
 [
- {"id":"delivery","rule":"shipping(subtotal) costs 599 cents below 5000 cents and 0 at or above 5000.","from":"subtotal >= 5000","to":"subtotal > 5000","expected":"assert.equal(shipping(5000), 0);"},
- {"id":"promotion","rule":"discount(subtotal) returns 10 percent rounded down at or above 10000 cents and zero below.","from":"subtotal >= 10000","to":"subtotal > 10000","expected":"assert.equal(discount(10000), 1000);"},
- {"id":"returns","rule":"refund(days) returns true through day 30 inclusive and false after.","from":"days <= 30","to":"days < 30","expected":"assert.equal(refund(30), true);"}
+  {
+    "id": "delivery",
+    "rule": "shipping(subtotal) costs 599 cents below 5000 cents and 0 at or above 5000.",
+    "from": "subtotal >= 5000",
+    "to": "subtotal > 5000"
+  },
+  {
+    "id": "promotion",
+    "rule": "discount(subtotal) returns 10 percent rounded down at or above 10000 cents and zero below.",
+    "from": "subtotal >= 10000",
+    "to": "subtotal > 10000"
+  },
+  {
+    "id": "returns",
+    "rule": "refund(days) returns true through day 30 inclusive and false after.",
+    "from": "days <= 30",
+    "to": "days < 30"
+  },
+  {
+    "id": "refund-zero",
+    "rule": "refund(days) returns true through day 30 inclusive and false after.",
+    "from": "days <= 30",
+    "to": "days > 0 && days <= 30"
+  },
+  {
+    "id": "rounding",
+    "rule": "discount(subtotal) returns 10 percent rounded down at or above 10000 cents and zero below.",
+    "from": "Math.floor",
+    "to": "Math.round"
+  },
+  {
+    "id": "early-discount",
+    "rule": "discount(subtotal) returns 10 percent rounded down at or above 10000 cents and zero below.",
+    "from": "subtotal >= 10000",
+    "to": "subtotal >= 9999"
+  }
 ]

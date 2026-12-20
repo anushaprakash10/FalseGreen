@@ -1,3 +1,4 @@
+import {verifyProposal} from './engine.mjs';
 const targets=new Map([
   ['sample/checkout.mjs','sample/check.mjs'],
   ['sample/postal.mjs','sample/postal-check.mjs'],
@@ -9,10 +10,12 @@ export function proposals(results,items){
   for(const result of results){
     const item=byId.get(result.id);
     const file=targets.get(item?.file);
-    if(!file||result.verified!==true||result.assertion!==item.expected||
+    if(!file||result.verified!==true||result.escalated!==false||
       JSON.stringify(result.codes)!=='[0,0,0,1]')continue;
+    const proof=verifyProposal(item.source,item.tests,item,result.proposal);
+    if(!proof.verified||proof.assertion!==result.assertion)continue;
     const lines=testMap.get(file)??[];
-    if(!lines.includes(item.expected)&&!item.tests.includes(item.expected))lines.push(item.expected);
+    if(!lines.includes(proof.assertion)&&!item.tests.includes(proof.assertion))lines.push(proof.assertion);
     if(lines.length)testMap.set(file,lines);
   }
   return testMap;

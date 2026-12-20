@@ -16,7 +16,7 @@ export function corpus() {
   ];
   const suites=groups.map(([rules,file,check])=>{
     const source=read(file),tests=read(check);
-    return rules.map(rule=>({...rule,file:'sample/'+file,source,tests}));
+    return rules.map(rule=>({...rule,fn:rule.rule.split("(")[0],file:'sample/'+file,source,tests}));
   });
   // Rotate contracts within the same Sonar priority for broader overnight coverage.
   const queue=[];
