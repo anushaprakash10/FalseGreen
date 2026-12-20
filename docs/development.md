@@ -31,3 +31,9 @@ The commit introducing loop.mjs used local Tirion ask sessions on Qwen3 4B. Lite
 The postal comparator follow-up came from Tirion sess_d220e0423a4f6295 after the PR scan flagged implicit sorting.
 
 The 12-case rehearsal at f8b1f17 finished with two already detected, ten withheld, no new verified tests and zero worker failures. Repeated guesses prompted three further Tirion drafts (3adc098a2d446e07, 780870f1ffa96e9c, 5a946f9c14c4f44c). Codex corrected how the arguments are extracted and normalized, wired in the model schema and added regressions. Numeric comparison candidates now include adjacent integers. Currency and country are bound to the changed branch. Surviving numeric and postal inputs are excluded on retry. The model must still infer the original return value.
+
+### Overnight readiness
+
+Tirion sessions c8bdb7a6c713bc6c and 065fb38e07860720 drafted reviewer adjudication and additional money-format faults. Codex connected the Omega helper, corrected scaling, conditions and input bounds, and checked the new cases. A separate local replay of the 045298a proposals nominated all five verified assertions for human review and held all five failed suggestions. The earlier rehearsal evidence is unchanged.
+
+Claude Desktop requested a contradiction control. The first reviewer missed it, so Tirion session 41cd6769a0489d40 and Codex revised the prompt and response order. Final review sees the contract and assertion without the execution verdict. It correctly escalated two synthetic contradictions and accepted the compatible control. Failed proofs are held deterministically before any model vote. We also added three reserve cases to rehearsal, tests for mutation observability and deduplication of reviewable assertions.

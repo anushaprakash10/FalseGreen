@@ -67,7 +67,7 @@ async function start(mode) {
   const file=dir+'/manifest.json';
   const check=await preflight(folder.startsWith('overnight'));
   const all=prioritize(corpus(),check.sonar);
-  const ids=all.map(i=>i.id).filter(id=>mode==='overnight'||['returns','delivery','promotion','refund-zero','rounding','early-discount','postal-AD-reject','postal-AU-accept','currency-AED','format-USD-negative','format-EUR-zero','format-JPY-single'].includes(id));
+  const ids=all.map(i=>i.id).filter(id=>mode==='overnight'||['returns','delivery','promotion','refund-zero','rounding','early-discount','postal-AD-reject','postal-AU-accept','currency-AED','format-USD-negative','format-EUR-zero','format-JPY-single','format-USD-carry','format-JPY-grouping','format-KWD-zeros'].includes(id));
   const manifest=resume?read(file):{...check,ids,mode,start:new Date().toISOString(),status:'running',restarts:0};
   if(resume){
     if(manifest.status==='complete'||manifest.revision!==check.revision||check.dirty||manifest.dirty) throw Error('Resume requires unfinished run on identical clean commit');

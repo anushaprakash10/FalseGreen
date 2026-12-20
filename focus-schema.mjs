@@ -5,7 +5,9 @@ export function argumentsFor(item, used) {
     const code=item.to.match(/"([A-Z]{3})"/)[1];
     const currency={type:'string',enum:[code]};
     if(item.fn==='minor')return [currency];
-    const validValues = [-100, -1, 0, 1, 100].filter(v => !used.has(v));
+    const {anchor}=item;
+    const domain=anchor===undefined?[-100,-1,0,1,100]:[anchor,anchor-1,anchor+1];
+    const validValues = domain.filter(v => !used.has(v));
     return [{type:'integer',enum:validValues},currency];
   }
   if (item.fn === 'postal') {

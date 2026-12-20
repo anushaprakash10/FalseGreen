@@ -56,7 +56,7 @@ npm run preflight
 npm run rehearse
 ```
 
-Preflight checks Git, the Tirion executable, the local model and the public [SonarQube Cloud analysis](https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen). Rehearsal runs 12 cases across checkout, postal validation, precision and formatting. The 740-case queue includes 648 generated currency variants, so compare mutation sites as well as counts. Inspect the evidence and worker failures before starting a fresh shift. Local edits are allowed in rehearsal only, and keep results on hold.
+Preflight checks Git, the Tirion executable, the local model and the public [SonarQube Cloud analysis](https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen). Rehearsal now runs 15 cases (12 core and 3 reserve) across checkout, postal validation, precision and formatting. The first 740 cases include 648 generated currency variants, so compare mutation sites as well as counts. Inspect the evidence and worker failures before starting a fresh shift. Local edits are allowed in rehearsal only, and keep results on hold.
 
 For a recovery demonstration on a clean commit, interrupt a separate rehearsal after one finished step during a later step. Use Ctrl+C and then `npm run resume`. Compare the original UTC log and stage files before and after. Resume reads runs/current.json. Starting a fresh shift changes that pointer. Omega can revisit an interrupted tool, so each tool also checks for its atomically saved output. An unfinished step can repeat. Do not interrupt the qualifying run.
 
@@ -102,3 +102,11 @@ Recorded work starts at the first experiment and ends at the last finished one. 
 Both runs used the same 12 cases on a feature branch. Neither counts toward the six hours. The [first log](runs/rehearsals/f8b1f17/events.jsonl) records zero verified tests. With named inputs and narrower choices, the [second log](runs/rehearsals/045298a/events.jsonl) records five verified, two already covered and five withheld in 5m25s. Both finished without worker errors. [Morning report](runs/rehearsals/045298a/morning.md) · [Case evidence](runs/rehearsals/045298a/evidence.md)
 
 In the second run Tirion first chose day 31, which passed on both versions. After feedback it chose day 30. That assertion passed on the original and failed on the mutation. The Andorra case also verified on attempt two. Reviewer escalated four of the five verified tests, clearing only the JPY proposal. Export was held because the revision differed from main. Six revised attempts are separate from worker retries. The queue may finish in under six hours on a fast machine. Measure actual processing time before relying on it.
+
+### Overnight queue
+
+The 740 core cases are followed by 1,068 extra formatting mutations covering grouping, sign, carry, divisor, scale, trailing zeros and truncation. These are generated variants at the same formatting site, not additional source locations. With 1,808 cases the queue would need to average under 12 seconds per case to finish before six hours. The last rehearsal averaged 27 seconds including already-caught cases. Only actual UTC activity counts. There are no delay loops to extend the run.
+
+Reviewable counts deduplicate identical assertions. The Reviewer checks compatibility with the business contract after all four execution checks. Conflicts, uncertainty, missing explanations and failed proofs are held. A compatible result can enter a local patch only after a matching green base analysis, fresh verification and combined suite check. Any eventual change needs a human and its own PR gate.
+
+On a plugged-in Mac, use `caffeinate -is node night.mjs overnight` on a clean matching main. Locking the screen is fine. Leave the lid open, stay signed in and avoid sleep, restarts or changes to the checkout during the run.

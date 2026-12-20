@@ -8,10 +8,10 @@ export function run(source, tests) {
   try {
     writeFileSync(join(dir, 'checkout.mjs'), source);
     writeFileSync(join(dir, 'check.mjs'), tests);
-    const { status, stderr } = spawnSync(process.execPath, ['check.mjs'], {
+    const { status, stderr, stdout } = spawnSync(process.execPath, ['check.mjs'], {
       cwd: dir, env: {}, encoding: 'utf8', timeout: 5000
     });
-    return { status, stderr };
+    return { status, stderr, stdout };
   } finally {
     rmSync(dir, { force: true, recursive: true });
   }
