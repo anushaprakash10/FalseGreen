@@ -2,6 +2,7 @@ import http from 'node:http';
 import fs from 'node:fs';
 import {snapshot} from './snapshot.mjs';
 const pages=new Map([
+  ['/horizon.svg','horizon.svg'],['/verdict.js','verdict.js'],['/handoff.js','handoff.js'],
   ['/','index.html'], ['/app.js','app.js'], ['/style.css','style.css'],
   ['/activity.js','activity.js'],['/log.js','log.js'],['/evidence.js','evidence.js'],
   ['/report.js','report.js'],['/matrix.js','matrix.js'],['/timeline.js','timeline.js']

@@ -1,52 +1,24 @@
+import {executeCase} from './nightly.mjs';
+import {corpus} from './corpus.mjs';
 import {selectCase} from './paths.mjs';
 import {resolve} from 'node:path';
-import {repair} from './repair.mjs';
-import {report} from './handover.mjs';
-import {run as evaluate} from './isolate.mjs';
 import {storage} from './state.mjs';
-import {workflow} from './workflow.mjs';
-import {inspect,review} from './agents.mjs';
-import {verifyProposal} from './engine.mjs';
-import {readFileSync,writeFileSync} from 'node:fs';
+import {report} from './handover.mjs';
+import {writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
-
 process.env.TIRION_HOME=resolve('local');
-const read=name=>readFileSync(name,'utf8');
-const source=read('sample/checkout.mjs'), tests=read('sample/check.mjs');
-const rules=JSON.parse(read('sample/rules.json'));
-const key=createHash('sha256').update(JSON.stringify([source,tests,rules,read('engine.mjs'),read('isolate.mjs')])).digest('hex').slice(0,12);
+const items=corpus().filter(i=>i.file==='sample/checkout.mjs');
+const key=createHash('sha256').update(JSON.stringify(items)).digest('hex').slice(0,12);
 const folder='runs/'+key;
 const selected=selectCase(process.argv[2]);
 
 const results=[];
-for(const rule of rules) {
-  if(selected!=='all' && selected!==rule.id) continue;
-  const dir=folder+'/'+rule.id;
-  const {step,log}=storage(dir);
-  const saved=name=>JSON.parse(read(dir+'/'+name+'.json'));
-  const check=()=>step('verify',()=>{
-    const proposal=saved('repair');
-    return verifyProposal(source,tests,rule,proposal);
-  });
-  const jobs={
-    baseline:()=>step('baseline',()=>{
-      if(source.split(rule.from).length!==2) throw Error('Mutation anchor is ambiguous');
-      const before=evaluate(source,tests);
-      const after=evaluate(source.replace(rule.from,rule.to),tests);
-      if(before.status!==0 || after.status!==0) throw Error('No passing baseline or no survivor');
-      return {baseline:before.status,mutant:after.status};
-    }),
-    inspect:()=>step('inspect',()=>inspect(rule.rule)),
-    repair:()=>step('repair',()=>repair(rule.rule,saved('inspect'))),
-    verify:check,
-    review:()=>step('review',()=>review(rule.rule,saved('repair'),saved('verify').verified))
-  };
-  console.log('Opening',dir);
-  log('open',{id:rule.id});
-  const run=await workflow(dir,jobs);
-  if(run.status!=='succeeded') throw Error('Omega stopped: '+JSON.stringify(run.error??run.status));
-  results.push({...saved('verify'),id:rule.id,review:saved('review')});
-  console.log(rule.id,results.at(-1).verified);
+for(const item of items){
+  if(selected!=='all' && selected!==item.id)continue;
+  const dir=folder+'/'+item.id;
+  const result=await executeCase(dir,item,{issues:[]},storage(folder).log);
+  console.log(item.id,result.reason??result.verified);
+  results.push(result);
 }
 const prefix=folder+'/'+selected;
 writeFileSync(prefix+'.md',report(results));

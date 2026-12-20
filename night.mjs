@@ -1,3 +1,4 @@
+import {buildPatch} from './patch.mjs';
 import {readFileSync,unlinkSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {batch,save} from './batch.mjs';
@@ -36,7 +37,16 @@ async function runBatch(dir,manifest,items,log) {
   const latest=await quality(manifest.revision).catch(()=>({gate:'UNAVAILABLE',eligible:false}));
   if(git('rev-parse','HEAD')!==manifest.revision || git('status','--porcelain')) latest.eligible=false;
   const updated=finish(manifest,results,latest,ended);
-  writeFileSync(dir+'/morning.md',report(updated,results));
+  if(updated.reviewable){
+    const patch=buildPatch(results,items);
+    if(patch){
+      writeFileSync(dir+'/proposals.patch',patch);
+      updated.patch=true;
+      log('patch',{count:updated.reviewable});
+    }
+  }
+  const events=readFileSync(dir+'/events.jsonl','utf8').trim().split('\n').map(line=>JSON.parse(line));
+  writeFileSync(dir+'/morning.md',report(updated,results,events));
   save(dir+'/manifest.json',updated);
   log('complete',{count:results.length,gate:latest.gate,reviewable:updated.reviewable,timeMet:updated.timeMet});
   console.log(dir+'/morning.md',updated.verified,'verified',updated.reviewable,'reviewable');
@@ -50,7 +60,7 @@ async function start(mode) {
   const file=dir+'/manifest.json';
   const check=await preflight(folder.startsWith('overnight'));
   const all=prioritize(corpus(),check.sonar);
-  const ids=all.map(i=>i.id).filter(id=>mode==='overnight'||['delivery','postal-AD-accept','currency-AED'].includes(id));
+  const ids=all.map(i=>i.id).filter(id=>mode==='overnight'||['returns','postal-AD-reject','currency-AED'].includes(id));
   const manifest=resume?read(file):{...check,ids,mode,start:new Date().toISOString(),status:'running',restarts:0};
   if(resume){
     if(manifest.status==='complete'||manifest.revision!==check.revision||check.dirty||manifest.dirty) throw Error('Resume requires unfinished run on identical clean commit');
