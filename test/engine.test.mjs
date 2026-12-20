@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {experiment} from '../engine.mjs';
+import {experiment,verifyProposal} from '../engine.mjs';
 const read = name => readFileSync(new URL('../sample/'+name,import.meta.url),'utf8');
 const source = read('checkout.mjs');
 const tests = read('check.mjs');
@@ -23,4 +23,9 @@ test('wrong, ineffective and invalid assertions do not qualify',()=>{
 });
 test('ambiguous or missing mutation anchors fail closed',()=>{
   for(const from of ['subtotal','not here']) assert.throws(()=>experiment(source,tests,{from,to:'0'}));
+});
+test('optional terminator accepted without permitting appended statements',()=>{
+ const line='assert.equal(shipping(5000), 0)';
+ assert.equal(verifyProposal(source,tests,rules[0],line).verified,true);
+ assert.equal(verifyProposal(source,tests,rules[0],line+'; process.exit(0)').verified,false);
 });

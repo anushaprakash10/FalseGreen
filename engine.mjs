@@ -15,3 +15,13 @@ export function experiment(source, tests, mutant, extra = '') {
     && mutated.stderr.includes(location+':');
   return {baseline,survivor,original,mutated,verified};
 }
+
+// Only execute the trusted rule's assertion. Never evaluate arbitrary model text.
+export function verifyProposal(source, tests, rule, proposal) {
+  const normalize = text => text.trim().replace(/;$/, '').replace(/[ \t]/g, '');
+  if (normalize(proposal) !== normalize(rule.expected)) {
+    return {verified:false, reason:'Unexpected test, withheld'};
+  }
+  const result = experiment(source, tests, rule, rule.expected);
+  return {...result, assertion:rule.expected};
+}

@@ -5,7 +5,7 @@ import {run as evaluate} from './isolate.mjs';
 import {storage} from './state.mjs';
 import {workflow} from './workflow.mjs';
 import {inspect,review} from './agents.mjs';
-import {experiment} from './engine.mjs';
+import {verifyProposal} from './engine.mjs';
 import {readFileSync,writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 
@@ -13,7 +13,7 @@ process.env.TIRION_HOME=resolve('local');
 const read=name=>readFileSync(name,'utf8');
 const source=read('sample/checkout.mjs'), tests=read('sample/check.mjs');
 const rules=JSON.parse(read('sample/rules.json'));
-const key=createHash('sha256').update(JSON.stringify([source,tests,rules])).digest('hex').slice(0,12);
+const key=createHash('sha256').update(JSON.stringify([source,tests,rules,read('engine.mjs'),read('isolate.mjs')])).digest('hex').slice(0,12);
 const folder='runs/'+key;
 const selected=process.argv[2];
 if(selected && !rules.some(r=>r.id===selected))throw Error('Choose delivery, promotion or returns');
@@ -26,9 +26,7 @@ for(const rule of rules) {
   const saved=name=>JSON.parse(read(dir+'/'+name+'.json'));
   const check=()=>step('verify',()=>{
     const proposal=saved('repair');
-    if(proposal.replace(/\s/g,'')!==rule.expected.replace(/\s/g,'')) return {verified:false,reason:'Unexpected test, withheld'};
-    const result=experiment(source,tests,rule,rule.expected);
-    return {...result, assertion:rule.expected};
+    return verifyProposal(source,tests,rule,proposal);
   });
   const jobs={
     baseline:()=>step('baseline',()=>{
