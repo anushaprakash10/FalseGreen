@@ -4,7 +4,8 @@ import { createOllamaChatProvider, runAgent } from '@future-agi/omega-core';
 const model = createOllamaChatProvider({
   baseUrl: 'http://127.0.0.1:11434',
   model: 'qwen3:4b',
-  numCtx: 4096
+  think: false,
+  numCtx: 16384
 });
 
 const helper = async (name, instructions, prompt) => {
