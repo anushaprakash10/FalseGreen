@@ -45,9 +45,9 @@ test('the sample now catches both real rehearsal regressions without new asserti
 test('patch contains only reviewed shapes, never raw model code',()=>{
   const items=corpus();
   const item=items.find(i=>i.id==='returns');
-  const row={id:item.id,verified:true,assertion:item.expected,codes:[0,0,0,1]};
+  const row={id:item.id,verified:true,escalated:false,proposal:'{"args":[30],"value":true}',assertion:'assert.equal(refund(30), true);',codes:[0,0,0,1]};
   const patch=buildPatch([row,row],items);
-  assert.equal(patch.split(item.expected).length,2);
+  assert.equal(patch.split(row.assertion).length,2);
   assert.equal(buildPatch([{...row,assertion:'process.exit(1)'}],items),'');
   assert.equal(buildPatch([{...row,codes:[0,1,0,1]}],items),'');
 });

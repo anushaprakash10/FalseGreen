@@ -1,3 +1,4 @@
+import {recoverModel} from './outages.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -20,7 +21,7 @@ async function attempt(item,execute,log) {
   }
 }
 
-export async function batch(items,dir,execute,log,stop=()=>false) {
+export async function batch(items,dir,execute,log,stop=()=>false,recover=recoverModel) {
   const results=[];
   for (const item of items) {
     if (stop()) break;
@@ -33,11 +34,18 @@ export async function batch(items,dir,execute,log,stop=()=>false) {
     }
     fs.mkdirSync(itemDir,{recursive:true});
     log('experiment',{id:item.id,rule:item.rule,file:item.file,from:item.from,to:item.to});
-    const result=await attempt(item,execute,log);
+    let result=await attempt(item,execute,log);
+    if(result.failed&&results.length>=2&&results.slice(-2).every(r=>r.failed)){
+      log('recovery',{id:item.id});
+      if(await recover(log))result=await attempt(item,execute,log);
+      if(result.failed){
+        log('paused',{id:item.id,reason:'Three consecutive failures'});
+        break;
+      }
+    }
     save(resultPath,result);
     log('finished',{id:item.id,verified:result.verified,failed:Boolean(result.failed)});
     results.push(result);
-    if(results.length>=3 && results.slice(-3).every(r=>r.failed)) throw Error('Three worker failures. Inspect the local agent logs.');
   }
   return results;
 }

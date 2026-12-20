@@ -1,3 +1,4 @@
+import {retryGate} from './outages.mjs';
 import {buildPatch} from './patch.mjs';
 import {readFileSync,unlinkSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -9,7 +10,7 @@ import {executeCase} from './nightly.mjs';
 import {quality} from './sonar.mjs';
 import {finish} from './finish.mjs';
 import {corpus} from './corpus.mjs';
-import {report} from './dashboard/report.js';
+import {report,appendix} from './dashboard/report.js';
 
 process.env.TIRION_HOME=resolve('local');
 const read=file=>JSON.parse(readFileSync(file,'utf8'));
@@ -34,10 +35,15 @@ async function runBatch(dir,manifest,items,log) {
   const results=await batch(items,dir,execute,log,()=>
     manifest.mode==='overnight' && Date.now()-Date.parse(manifest.start)>=22500000);
   const ended=new Date().toISOString();
-  const latest=await quality(manifest.revision).catch(()=>({gate:'UNAVAILABLE',eligible:false}));
+  const latest=await retryGate(()=>quality(manifest.revision),log);
   if(git('rev-parse','HEAD')!==manifest.revision || git('status','--porcelain')) latest.eligible=false;
   const events=readFileSync(dir+'/events.jsonl','utf8').trim().split('\n').map(line=>JSON.parse(line));
   const updated=finish(manifest,results,latest,ended,events);
+  if(events.findLast(e=>['paused','finished'].includes(e.event))?.event==='paused'){
+    updated.status='partial';
+    updated.timeMet=false;
+    updated.reviewable=0;
+  }
   if(updated.reviewable){
     const patch=buildPatch(results,items);
     if(patch){
@@ -46,9 +52,10 @@ async function runBatch(dir,manifest,items,log) {
       log('patch',{count:updated.reviewable});
     }
   }
+  writeFileSync(dir+'/evidence.md',appendix(results));
   writeFileSync(dir+'/morning.md',report(updated,results,events));
   save(dir+'/manifest.json',updated);
-  log('complete',{count:results.length,gate:latest.gate,reviewable:updated.reviewable,timeMet:updated.timeMet});
+  log(updated.status,{count:results.length,gate:latest.gate,reviewable:updated.reviewable,timeMet:updated.timeMet});
   console.log(dir+'/morning.md',updated.verified,'verified',updated.reviewable,'reviewable');
   if(updated.failed || !latest.eligible || (manifest.mode==='overnight'&&!updated.timeMet)) process.exitCode=1;
 }
@@ -60,11 +67,13 @@ async function start(mode) {
   const file=dir+'/manifest.json';
   const check=await preflight(folder.startsWith('overnight'));
   const all=prioritize(corpus(),check.sonar);
-  const ids=all.map(i=>i.id).filter(id=>mode==='overnight'||['returns','postal-AD-reject','currency-AED'].includes(id));
+  const ids=all.map(i=>i.id).filter(id=>mode==='overnight'||['returns','delivery','promotion','refund-zero','rounding','early-discount','postal-AD-reject','postal-AU-accept','currency-AED','format-USD-negative','format-EUR-zero','format-JPY-single'].includes(id));
   const manifest=resume?read(file):{...check,ids,mode,start:new Date().toISOString(),status:'running',restarts:0};
   if(resume){
     if(manifest.status==='complete'||manifest.revision!==check.revision||check.dirty||manifest.dirty) throw Error('Resume requires unfinished run on identical clean commit');
     manifest.restarts++;
+    manifest.status='running';
+    delete manifest.ended;
   }
   const {log}=storage(dir);
   save(file,manifest);

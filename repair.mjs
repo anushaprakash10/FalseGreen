@@ -1,22 +1,40 @@
 import {tirionPath} from './paths.mjs';
-import {spawnSync} from 'node:child_process';
-export function repair(rule, suggestion) {
-  const fn=rule.split('(')[0];
-  const prompt = `Write a single line of JavaScript test code for a Node 24 ES module that uses the 'assert' module. The test should be a single assert.equal call that matches the given rule and suggestion. The rule is: ${rule}. Input hint only: ${suggestion}. Use exactly assert.equal(${fn}(...), expectedValue); The only available function is ${fn}. Do not include any prose, markdown, or extra text. Only return the test line for the exact threshold or supplied example (preserve string case and spaces), using the named function directly. /no_think`;
-  const result = spawnSync(tirionPath(), [
-    '--mode', 'ask',
-    '--deny-tool', '*',
-    '--reasoning-effort', 'none',
-    '--prompt', prompt,
-    '--format', 'result-json',
-    '--prompt-permission-mode', 'fail-on-ask'
-  ], {
-    timeout: 180000,
-    encoding: 'utf8'
-  });
-  if (result.status !== 0) {
-    throw new Error(`Command failed with status ${result.status}`);
+import {execFile} from 'node:child_process';
+import {promisify} from 'node:util';
+import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {withSchema} from './relay.mjs';
+
+function schema(fn){
+  const types={refund:'boolean',postal:'boolean',displayUnits:'string'};
+  const count=['postal','displayUnits'].includes(fn)?2:1;
+  const type=['postal','minor'].includes(fn)?'string':'integer';
+  const args={type:'array',minItems:count,maxItems:count,items:{type}};
+  if(fn==='displayUnits'){
+    delete args.items;
+    args.prefixItems=[{type:'integer'},{type:'string'}];
   }
-  const finalText = JSON.parse(result.stdout).final_text.split('</think>').at(-1).trim();
-  return finalText.replace(/^```(?:javascript|js)?\s*|```$/g, "").trim();
+  return {type:'object',properties:{args,value:{type:types[fn]??'integer'}},required:['args','value'],additionalProperties:false};
+}
+export async function repair(item,suggestion,feedback=''){
+  const prompt=`Design a new regression assertion for ${item.fn}. Return JSON only with args (array of function arguments) and value (expected literal for ORIGINAL). Choose inputs making mutant disagree. No code.
+Contract: ${item.rule}
+Original: ${item.source}
+Mutation: replace ${item.from} with ${item.to}
+Existing tests: ${item.tests}
+Inspector strategy: ${suggestion}
+${feedback} /no_think`;
+  return withSchema(schema(item.fn),async port=>{
+    const home=mkdtempSync(resolve('local/worker-'));
+    try{
+      mkdirSync(home+'/config');
+      const config=readFileSync('local/config/user-settings.toml','utf8');
+      writeFileSync(home+'/config/user-settings.toml',config.replace(':11434/',':'+port+'/'));
+      const {stdout}=await promisify(execFile)(tirionPath(),[
+        '--mode','ask','--deny-tool','*','--reasoning-effort','none','--prompt',prompt,
+        '--format','result-json','--prompt-permission-mode','fail-on-ask'
+      ],{timeout:180000,env:{...process.env,TIRION_HOME:home}});
+      return JSON.parse(stdout).final_text.trim();
+    }finally{rmSync(home,{recursive:true,force:true});}
+  });
 }

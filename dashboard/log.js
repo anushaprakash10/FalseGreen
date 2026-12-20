@@ -9,7 +9,7 @@ export function renderLog(container,events) {
     const row=element('div','','log-row');
     const time=element('time',event.timestamp.slice(11,19));
     time.title=event.timestamp;
-    row.append(time,element('strong',event.id??'Shift'),element('span',[event.stage,event.event,event.gate].filter(Boolean).join(' · ')));
+    row.append(time,element('strong',event.id??'Shift'),element('span',[event.stage,event.event,event.gate,event.reason].filter(Boolean).join(' · ')));
     return row;
   });
   container.replaceChildren(...rows);

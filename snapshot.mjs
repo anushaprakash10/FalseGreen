@@ -27,7 +27,10 @@ export function snapshot() {
   const pending=manifest.ids.filter(id=>id===active&&!results.some(r=>r.id===id));
   for(const result of [...results,...pending.map(id=>({...experiment,id,pending:true,interrupted:manifest.status==='interrupted'}))]){
     const file=join(dir,result.id,'repair.json');
-    if(existsSync(file))result.proposal=read(file).slice(0,500);
+    if(existsSync(file)){
+      const draft=read(file);
+      result.proposal??=(draft.proposal??draft).slice(0,500);
+    }
     if(result.pending)results.push(result);
   }
   return {manifest,events,results};

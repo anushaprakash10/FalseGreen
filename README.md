@@ -15,7 +15,7 @@ We count only this pattern. A surviving mutant is a lead for test review, not a 
 
 ## Development
 
-Built during Night Shift with Tirion CLI and local Qwen3 4B via Ollama. Codex provided specifications, integration, review and regression tests. Claude Code used the same local model for a separate review. Runtime agent orchestration uses Future AGI Omega. No hosted inference key is needed.
+Built during Night Shift with Tirion CLI and local Qwen3 4B via Ollama. Codex provided specifications, integration, review and regression tests. Claude Code used the same local model for an initial review. Claude Desktop (Opus) independently reviewed the design and implementation. Runtime agent orchestration uses Future AGI Omega. No hosted inference key is needed.
 
 ## Run locally
 
@@ -28,10 +28,10 @@ OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 ollama serve
 ```sh
 npm ci --ignore-scripts
 npm test
-npm start -- delivery
+npm start -- returns
 ```
 
-The bundled local profile points Tirion to 127.0.0.1. No provider key is required. The Inspector suggests a boundary, Tirion proposes a test, and the Reviewer evaluates the recorded result. A deterministic allowlist based on the published rules limits the tests we execute. This protects the sample from arbitrary model output but limits the prototype to known boundaries. The report and evidence live under runs/ and stay local. Use one worker per checkout.
+The bundled local profile points Tirion to 127.0.0.1. No provider key is required. The Inspector suggests a boundary, Tirion proposes a test, and the Reviewer evaluates the recorded result. The verifier accepts only typed literal arguments and an expected literal for one of six known functions. It reconstructs the assertion and checks actual behavior without an answer key. The report and evidence live under runs/ and stay local. Use one worker per checkout.
 
 ## Recovery
 
@@ -56,7 +56,7 @@ npm run preflight
 npm run rehearse
 ```
 
-Preflight checks Git, the Tirion executable, the local model and the public [SonarQube Cloud analysis](https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen). Rehearsal exercises the refund window, postal validation and currency precision. Inspect the evidence and worker failures before starting a fresh shift. Local edits are allowed in rehearsal only, and keep results on hold.
+Preflight checks Git, the Tirion executable, the local model and the public [SonarQube Cloud analysis](https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen). Rehearsal runs 12 cases across checkout, postal validation, precision and formatting. The 740-case queue includes 648 generated currency variants, so compare mutation sites as well as counts. Inspect the evidence and worker failures before starting a fresh shift. Local edits are allowed in rehearsal only, and keep results on hold.
 
 For a recovery demonstration on a clean commit, interrupt a separate rehearsal after one finished step during a later step. Use Ctrl+C and then `npm run resume`. Compare the original UTC log and stage files before and after. Resume reads runs/current.json. Starting a fresh shift changes that pointer. Omega can revisit an interrupted tool, so each tool also checks for its atomically saved output. An unfinished step can repeat. Do not interrupt the qualifying run.
 
@@ -71,8 +71,8 @@ This uses caffeinate -i for the worker lifetime. Leave the worker, model and che
 ### What to inspect in the morning
 
 - runs/overnight-*/events.jsonl records UTC handoffs, attempts and results. manifest.json records the commit, queue, timestamps, restarts and gate snapshots. Inspect these before publishing evidence. Keep model transcripts, checkpoints and machine paths private.
-- morning.md and the dashboard summarize evidence. Open an experiment for the mutation and four process exit codes. A failed worker, a pre-existing detection or an unexpected suggestion never earns verification. Workers retry once and stop the queue after three consecutive worker failures.
-- The scheduler prioritizes files with more unresolved findings from the first 100 returned by SonarQube. Inspector receives matching rule IDs. Tirion drafts the assertion. The deterministic verifier runs only allowlisted assertions. Omega Reviewer comments on the outcome in the local case record. The final decision requires local verification and matching green main analyses at both ends. A missing final analysis holds all proposals. Unpublished tests have no independent cloud gate. Review before applying.
+- morning.md and the dashboard summarize evidence. Open an experiment for the mutation and four process exit codes. A failed worker, a pre-existing detection or an unexpected suggestion never earns verification. After three consecutive worker failures the worker checks Ollama with backoff, retries if available and pauses with a partial report on persistent failure. Detailed outcomes live in evidence.md.
+- The scheduler prioritizes files with more unresolved findings from the first 100 returned by SonarQube. Inspector receives matching rule IDs. Tirion drafts the assertion. The deterministic verifier runs only allowlisted assertions. Omega Inspector and Reviewer run via runAgent inside workflow tools. Reviewer escalation vetoes patch export. Tirion sees the source, mutation, current tests and strategy. A temporary loopback adapter requests typed JSON from Ollama. Only validated literals are compiled. Invalid inputs or surviving mutations get up to two revisions. A failure on original code goes straight to a human. The final decision requires local verification and matching green main analyses at both ends. A missing final analysis holds all proposals. Unpublished tests have no independent cloud gate. Review before applying.
 - The dashboard is local and read-only. Export saves a Markdown copy in your browser downloads. To stop the server press Ctrl+C. Never commit the entire runs directory.
 
 ### Benchmark

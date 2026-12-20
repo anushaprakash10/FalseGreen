@@ -13,3 +13,21 @@ export function handoff(results,events) {
   ];
   return lines.join('\n\n');
 }
+
+export function digest(results,events){
+  const sites=new Map();
+  for(const r of results){
+    if(!r.file||!r.from)continue;
+    const site=r.file+' · '+r.from;
+    sites.set(site,(sites.get(site)??0)+1);
+  }
+  const best=results.find(r=>r.verified);
+  const rejected=results.find(r=>!r.verified&&r.proposal);
+  const common=[...sites].sort((a,b)=>b[1]-a[1])[0];
+  return [
+    best?'First catch — '+best.id+'\n\n    '+best.assertion:'No verified catch yet.',
+    rejected?'Rejected — '+rejected.id+' · '+rejected.reason+'\n\n    '+JSON.stringify(rejected.proposal).slice(0,150):'',
+    sites.size+' mutation sites'+(common?' · '+common[1]+' cases at '+common[0]:''),
+    results.filter(r=>r.escalated).length+' escalated · '+events.filter(e=>e.event==='proof'&&e.attempt>1).length+' revised attempts'
+  ].filter(Boolean).join('\n\n');
+}

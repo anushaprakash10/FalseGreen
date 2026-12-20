@@ -16,13 +16,15 @@ export function experiment(source, tests, mutant, extra = '') {
   return {baseline,survivor,original,mutated,verified};
 }
 
-// Only execute the trusted rule's assertion. Never evaluate arbitrary model text.
-export function verifyProposal(source, tests, rule, proposal) {
-  const normalize = text => text.trim().replace(/;$/, '').replaceAll("'", '"').split('"')
-    .map((part,index)=>index%2?part:part.replaceAll(/[ \t]/g,'')).join('"');
-  if (normalize(proposal) !== normalize(rule.expected)) {
-    return {verified:false, reason:'Unexpected test, withheld'};
-  }
-  const result = experiment(source, tests, rule, rule.expected);
-  return {...result, assertion:rule.expected};
+import {compileProposal} from './literal.mjs';
+export function verifyProposal(source,tests,item,proposal){
+  let assertion;
+  try {assertion=compileProposal(item,proposal);}
+  catch {return {verified:false,reason:'invalid'};}
+  const result=experiment(source,tests,item,assertion);
+  let reason;
+  if(result.original.status!==0)reason='Rejected by original — human review required';
+  else if(result.mutated.status===0)reason='survivor';
+  else if(!result.verified)reason='Unexpected execution failure';
+  return {...result,assertion,reason};
 }

@@ -55,14 +55,14 @@ function overview(m,results,events){
     held?held+' to inspect in the Needs review filter.':'',
     retries?retries+' automatic '+(retries===1?'retry.':'retries.'):'',
     mode==='rehearsal'?'Practice run only.':'',
-    'This gate covers the run’s base commit. Check each pull request separately.'
+    'The gate shows main. Each patch needs its own pull request check.'
   ].filter(Boolean).join(' '));
   set('elapsed',[Math.floor(elapsed/3600),Math.floor(elapsed/60)%60,elapsed%60].map(n=>String(n).padStart(2,'0')).join(':'));
   set('when',new Date(start).toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'}));
   set('gate',gate.eligible?'Passed on main':gate.gate==='OK'?'Unconfirmed':gate.gate);
   el('gate').className=gate.eligible?'ok':'tag';
   let decision='Awaiting final scan. Proposals stay local.';
-  if(ended)decision=reviewable+' ready to review. Nothing merged.';
+  if(ended)decision=gate.eligible?reviewable+' ready to review. Nothing merged.':'Proposals held. Check the main revision and gate.';
   if(status==='interrupted')decision='Shift interrupted. All proposals held.';
   set('decision',decision);
   set('start',start.slice(11,19));

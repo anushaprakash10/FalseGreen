@@ -42,8 +42,8 @@ test('resume skips completed cases and retries a transient error once',async t=>
 test('postal assertions preserve spaces within quoted literals',()=>{
   const item=corpus().find(i=>i.id==='postal-AZ-reject');
   const check=line=>verifyProposal(item.source,item.tests,item,line).verified;
-  assert.equal(check(item.expected.replaceAll('"',"'")),true);
-  assert.equal(check(item.expected.replace(' AZ','AZ')),false);
+  assert.equal(check('{"args":["AZ"," AZ0100"],"value":false}'),true);
+  assert.equal(check('{"args":["AZ","AZ0100"],"value":false}'),false);
 });
 
 import {runFacts} from '../dashboard/facts.js';

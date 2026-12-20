@@ -9,15 +9,10 @@ const tests = `import assert from 'node:assert/strict';
 import {shipping,discount,refund} from './checkout.mjs';
 assert.equal(shipping(2499),599);`;
 const rules = JSON.parse(read('rules.json'));
-for(const rule of rules) test(rule.id+' requires the exact boundary',()=>{
-  const r=experiment(source, tests, rule,rule.expected);
-  assert.deepEqual([r.baseline.status,r.survivor.status,r.original.status,r.mutated.status],[0,0,0,1]);
-  assert.equal(r.verified,true);
-  assert.equal(read('checkout.mjs'),source);
-});
+const rule={...rules[0],fn:'shipping'};
+const line='assert.equal(shipping(5000), 0);';
 test('an already detected change cannot count twice',()=>{
-  const rule=rules[0];
-  assert.equal(experiment(source,tests+'\n'+rule.expected,rule,rule.expected).verified,false);
+  assert.equal(experiment(source,tests+'\n'+line,rule,line).verified,false);
 });
 test('wrong, ineffective and invalid assertions do not qualify',()=>{
   for(const extra of ['assert.equal(shipping(5000),599);','assert.equal(shipping(6000),0);','assert(']){
@@ -27,8 +22,10 @@ test('wrong, ineffective and invalid assertions do not qualify',()=>{
 test('ambiguous or missing mutation anchors fail closed',()=>{
   for(const from of ['subtotal','not here']) assert.throws(()=>experiment(source,tests,{from,to:'0'}));
 });
-test('optional terminator accepted without permitting appended statements',()=>{
- const line='assert.equal(shipping(5000), 0)';
- assert.equal(verifyProposal(source,tests,rules[0],line).verified,true);
- assert.equal(verifyProposal(source,tests,rules[0],line+'; process.exit(0)').verified,false);
+test('only typed JSON can become a test',()=>{
+  const check=text=>verifyProposal(source,tests,rule,text);
+  assert.ok(check('{"args":[5000],"value":0}').verified);
+  for(const input of [line,'null','{"args":[-1],"value":0}','{"args":[5000],"value":0,"evil":1}','{"args":[{}],"value":0}']){
+    assert.equal(check(input).reason,'invalid');
+  }
 });
