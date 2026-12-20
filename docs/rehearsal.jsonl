@@ -1,0 +1,40 @@
+{"timestamp":"2026-12-20T09:56:07.732Z","event":"open","mode":"rehearsal","revision":"2edd58282879309733b9d082053da9dabb3f6046","gate":"OK","issues":0}
+{"timestamp":"2026-12-20T09:56:07.733Z","event":"experiment","id":"delivery","rule":"shipping(subtotal) costs 599 cents below 5000 cents and 0 at or above 5000.","file":"sample/checkout.mjs","from":"subtotal >= 5000","to":"subtotal > 5000"}
+{"timestamp":"2026-12-20T09:56:07.733Z","event":"started","id":"delivery","stage":"baseline"}
+{"timestamp":"2026-12-20T09:56:07.785Z","event":"done","id":"delivery","stage":"baseline"}
+{"timestamp":"2026-12-20T09:56:07.801Z","event":"started","id":"delivery","stage":"inspect"}
+{"timestamp":"2026-12-20T09:56:08.254Z","event":"done","id":"delivery","stage":"inspect"}
+{"timestamp":"2026-12-20T09:56:08.262Z","event":"started","id":"delivery","stage":"repair"}
+{"timestamp":"2026-12-20T09:57:14.586Z","event":"done","id":"delivery","stage":"repair"}
+{"timestamp":"2026-12-20T09:57:14.596Z","event":"started","id":"delivery","stage":"verify"}
+{"timestamp":"2026-12-20T09:57:14.715Z","event":"done","id":"delivery","stage":"verify"}
+{"timestamp":"2026-12-20T09:57:14.722Z","event":"started","id":"delivery","stage":"review"}
+{"timestamp":"2026-12-20T09:57:18.967Z","event":"done","id":"delivery","stage":"review"}
+{"timestamp":"2026-12-20T09:57:18.990Z","event":"finished","id":"delivery","verified":true,"failed":false}
+{"timestamp":"2026-12-20T09:57:18.990Z","event":"experiment","id":"postal-AD-accept","rule":"postal(\"AD\", \"AD100\") must return true for this address.","file":"sample/postal.mjs","from":"return postalCode.default(code,destinations[country]);","to":"return country === 'AD' ? false : postalCode.default(code,destinations[country]);"}
+{"timestamp":"2026-12-20T09:57:18.990Z","event":"started","id":"postal-AD-accept","stage":"baseline"}
+{"timestamp":"2026-12-20T09:57:19.057Z","event":"done","id":"postal-AD-accept","stage":"baseline"}
+{"timestamp":"2026-12-20T09:57:19.066Z","event":"started","id":"postal-AD-accept","stage":"inspect"}
+{"timestamp":"2026-12-20T09:57:20.084Z","event":"done","id":"postal-AD-accept","stage":"inspect"}
+{"timestamp":"2026-12-20T09:57:20.093Z","event":"started","id":"postal-AD-accept","stage":"repair"}
+{"timestamp":"2026-12-20T09:58:23.111Z","event":"done","id":"postal-AD-accept","stage":"repair"}
+{"timestamp":"2026-12-20T09:58:23.119Z","event":"started","id":"postal-AD-accept","stage":"verify"}
+{"timestamp":"2026-12-20T09:58:23.233Z","event":"done","id":"postal-AD-accept","stage":"verify"}
+{"timestamp":"2026-12-20T09:58:23.241Z","event":"started","id":"postal-AD-accept","stage":"review"}
+{"timestamp":"2026-12-20T09:59:09.567Z","event":"done","id":"postal-AD-accept","stage":"review"}
+{"timestamp":"2026-12-20T09:59:09.587Z","event":"finished","id":"postal-AD-accept","verified":true,"failed":false}
+{"timestamp":"2026-12-20T09:59:09.588Z","event":"experiment","id":"currency-AED","rule":"minor(\"AED\") must return 2 minor unit digits for AED.","file":"sample/money.mjs","from":"return precision[code];","to":"return code === \"AED\" ? 3 : precision[code];"}
+{"timestamp":"2026-12-20T09:59:09.588Z","event":"started","id":"currency-AED","stage":"baseline"}
+{"timestamp":"2026-12-20T09:59:09.671Z","event":"done","id":"currency-AED","stage":"baseline"}
+{"timestamp":"2026-12-20T09:59:09.679Z","event":"started","id":"currency-AED","stage":"inspect"}
+{"timestamp":"2026-12-20T09:59:16.036Z","event":"retry","id":"currency-AED"}
+{"timestamp":"2026-12-20T09:59:16.038Z","event":"started","id":"currency-AED","stage":"inspect"}
+{"timestamp":"2026-12-20T09:59:16.924Z","event":"done","id":"currency-AED","stage":"inspect"}
+{"timestamp":"2026-12-20T09:59:16.930Z","event":"started","id":"currency-AED","stage":"repair"}
+{"timestamp":"2026-12-20T10:00:40.187Z","event":"done","id":"currency-AED","stage":"repair"}
+{"timestamp":"2026-12-20T10:00:40.196Z","event":"started","id":"currency-AED","stage":"verify"}
+{"timestamp":"2026-12-20T10:00:40.196Z","event":"done","id":"currency-AED","stage":"verify"}
+{"timestamp":"2026-12-20T10:00:40.204Z","event":"started","id":"currency-AED","stage":"review"}
+{"timestamp":"2026-12-20T10:00:43.850Z","event":"done","id":"currency-AED","stage":"review"}
+{"timestamp":"2026-12-20T10:00:43.867Z","event":"finished","id":"currency-AED","verified":false,"failed":false}
+{"timestamp":"2026-12-20T10:00:44.959Z","event":"complete","count":3,"gate":"OK","reviewable":2,"timeMet":false}

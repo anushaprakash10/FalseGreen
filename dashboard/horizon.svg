@@ -1,0 +1,17 @@
+<svg viewBox="0 0 370 144" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<linearGradient id="sun" x2="0" y2="1"><stop stop-color="#ffe69f"/><stop offset="1" stop-color="#ff856a"/></linearGradient>
+<clipPath id="half"><path d="M0 0H370V110H0z"/></clipPath>
+</defs>
+<g fill="#e9ddff"><circle cx="108" cy="11" r="1"/><circle cx="250" cy="11" r=".8"/><circle cx="228" cy="25" r="1"/><circle cx="149" cy="44" r="1"/><circle cx="354" cy="32" r="1.2"/><circle cx="71" cy="74" r=".8"/></g>
+<g fill="none" stroke="#b8b4ff" stroke-width=".8">
+<path d="M8 109H362M80 116H327M123 123H290M160 130H259" opacity=".5"/>
+<path d="M67 109Q186 -78 317 109" stroke-dasharray="3 5"/>
+<path d="M127 109a81 81 0 0 1 162 0M116 109a92 92 0 0 1 184 0" opacity=".28"/>
+</g>
+<circle cx="208" cy="109" r="65" fill="url(#sun)" clip-path="url(#half)"/>
+<path d="M135 89h146M135 98h146M135 106h146" stroke="#453769" stroke-width="3"/>
+<path d="M42 37a15 15 0 1 0 19 19A18 18 0 0 1 42 37" fill="#e7e6ff"/>
+<path d="M94 28h8m-4-4v8m202 14h10m-5-5v10M20 78h6m-3-3v6m312-7h8m-4-4v8" stroke="#ffe2aa"/>
+<g fill="#cbcaff"><circle cx="67" cy="109" r="3"/><circle cx="317" cy="109" r="3"/><circle cx="280" cy="24" r="1.5"/><circle cx="77" cy="62" r="1.5"/></g>
+</svg>

@@ -4,7 +4,7 @@ What happens if free shipping starts one cent too late? FalseGreen tests the tes
 
 ## Scope
 
-This is an early Night Shift build. The bundled JS sample uses integer cents. Standard shipping is 599 below 5000 and free from 5000. A 10% discount starts at 10000 and rounds down. Refunds include day 30. Inputs must be nonnegative safe integers. The three explicit boundary mutations are a focused benchmark, not a representative coverage score. Run only on trusted inputs. A temporary directory isolates file changes but is not a security sandbox.
+This is an early Night Shift build. The bundled JS sample uses integer cents. Standard shipping is 599 below 5000 and free from 5000. A 10% discount starts at 10000 and rounds down. Refunds include day 30. Shipping, discount and refund inputs must be nonnegative safe integers. The display formatter also handles signed refunds. These explicit contracts form a focused benchmark. They do not measure overall test coverage. Run only on trusted inputs. A temporary directory isolates file changes but is not a security sandbox.
 
 | Implementation | Existing suite | With proposed assertion |
 | --- | --- | --- |
@@ -56,7 +56,7 @@ npm run preflight
 npm run rehearse
 ```
 
-Preflight checks Git, the Tirion executable, the local model and the public [SonarQube Cloud analysis](https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen). Rehearsal exercises shipping, postal validation and currency precision. Inspect the evidence and worker failures before starting a fresh shift. Local edits are allowed in rehearsal only, and keep results on hold.
+Preflight checks Git, the Tirion executable, the local model and the public [SonarQube Cloud analysis](https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen). Rehearsal exercises the refund window, postal validation and currency precision. Inspect the evidence and worker failures before starting a fresh shift. Local edits are allowed in rehearsal only, and keep results on hold.
 
 For a recovery demonstration on a clean commit, interrupt a separate rehearsal after one finished step during a later step. Use Ctrl+C and then `npm run resume`. Compare the original UTC log and stage files before and after. Resume reads runs/current.json. Starting a fresh shift changes that pointer. Omega can revisit an interrupted tool, so each tool also checks for its atomically saved output. An unfinished step can repeat. Do not interrupt the qualifying run.
 
@@ -80,3 +80,19 @@ This uses caffeinate -i for the worker lifetime. Leave the worker, model and che
 The suite includes three checkout boundaries, two postal-validation changes per supported destination and currency precision changes checked against Node Intl. The purpose is to examine explicit contracts. It does not discover arbitrary application rules. Postal examples adapt [validator.js test vectors](https://github.com/validatorjs/validator.js/blob/9ff342479591ca5a43cb30000195bcf55c1bbed9/test/validators.test.js) under the [MIT license](sample/VALIDATOR-LICENSE.txt). Where needed an invalid example was constructed by appending an exclamation mark.
 
 The overnight queue rotates among contracts with equal Sonar priority. It also tests whether refunds lose a minus sign, zero amounts disappear or one minor unit rounds to zero for each supported currency. These formatting witnesses insert the decimal separator using integer text independently of the sample's floating-point formatting. The queue is finite. The report denominator is available work, and the duration target may end a shift with unprocessed cases.
+
+## From a surviving bug to a tested change
+
+A green result for the original and a missed bug on the altered copy exposes a gap. A proposed test succeeds only if the original still passes and the deliberate bug is caught at that exact assertion. A skipped test was never executed. Local verification and SonarQube approval are separate decisions.
+
+1. Omega prioritizes files with SonarQube findings. Its Inspector suggests inputs. Only the headless Tirion worker drafts test changes. The verifier accepts the precise contract assertion and runs it against both copies. No model output is evaluated directly.
+2. After a matching green final main check, the worker deduplicates verified tests, checks the combined suite on the original and writes a local `proposals.patch` in the shift folder when there are eligible changes. The patch may touch only the three sample test files. A human reviews it, runs `git apply --check` on the matching revision and applies it on a separate branch. Run `npm test` before opening a pull request.
+3. GitHub protects main, including administrators. It requires an up-to-date pull request and the SonarCloud Code Analysis check from app 12526. No automatic merges. On this repository, run `npm run check-pr -- NUMBER` with the real PR number. Omega checks the current head, app identity and merge status again, saving its dated decision under runs/. A pending, missing or outdated check holds the proposal. A later push requires another check.
+
+[Build notes](docs/development.md) · [Short rehearsal evidence](docs/rehearsal.jsonl) · [SonarQube](https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen)
+
+The short rehearsal on 2edd582 ran for 4 minutes 36 seconds, with a retry. It produced two verified suggestions and one withheld suggestion. The new sample tests for free shipping at 5000 cents and postal code AD100 came from that run. The precision proposal returned a string instead of the required number and was withheld. On subsequent runs the two accepted cases should read as already covered. This rehearsal cannot substitute for the six-hour log.
+
+### Reading the time evidence
+
+Recorded work starts at the first experiment and ends at the last finished one. The report shows the largest gap between consecutive events, distinct completions, retries and restarts. Startup and report generation cannot extend the measured work span. The six-hour indicator also checks the run type, completion count and restarts. A long model call can leave a gap. Inspect the actual UTC events and check for sleep or manual intervention before making an unattended claim. No heartbeat or idle wait adds work to the queue.

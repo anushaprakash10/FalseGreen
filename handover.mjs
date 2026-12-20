@@ -1,6 +1,6 @@
 export function report(results) {
   const countVerified = results.filter(r => r.verified).length;
-  const countRejected = results.filter(r => !r.verified).length;
+  const countRejected = results.filter(r => !r.verified && !r.detected).length;
   const countManualReview = results.length;
   let reportText = `# FalseGreen morning report
 
@@ -13,7 +13,7 @@ export function report(results) {
 `;
 
   results.forEach(result => {
-    if (result.verified) {
+    if (result.detected) { reportText += result.id+" already covered.\n"; } else if (result.verified) {
       reportText += `**✅ Verified**
 - ID: ${result.id}
 - Original and changed code both passed the baseline. Only the changed code failed the new assertion.

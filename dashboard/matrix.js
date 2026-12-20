@@ -4,7 +4,7 @@ export function matrix(codes) {
   table.className = 'matrix-table';
 
   const headerRow = table.createTHead().insertRow();
-  const headers = ['Implementation', 'Existing suite', 'With proposal'];
+  const headers = ['Code tested', 'Old tests', 'With new test'];
   headers.forEach((headerText) => {
     const th = document.createElement('th');
     th.scope='col';
@@ -13,7 +13,7 @@ export function matrix(codes) {
   });
 
   const body=table.createTBody();
-  for(const [name,before,after] of [['Original',originalBefore,originalAfter],['Mutant',mutatedBefore,mutatedAfter]]){
+  for(const [name,before,after] of [['Original',originalBefore,originalAfter],['Deliberate bug',mutatedBefore,mutatedAfter]]){
     const row=body.insertRow();
     const heading=document.createElement('th');
     heading.scope='row';
@@ -21,8 +21,9 @@ export function matrix(codes) {
     row.append(heading);
     for(const code of [before,after]){
       const td=row.insertCell();
-      td.textContent=({0:'✓ Pass',1:'× Fail'})[code]??'Not run';
-      td.className=({0:'pass',1:'fail'})[code]??'skipped';
+      const labels=name==='Original'?['✓ Passed','Failed']:['Missed bug','✓ Caught bug'];
+      td.textContent=labels[code]??'Not run';
+      td.className=code===(name==='Original'?0:1)?'pass':'skipped';
     }
   }
   return table;

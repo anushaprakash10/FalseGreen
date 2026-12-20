@@ -1,3 +1,4 @@
+import {runFacts,clockText} from './facts.js';
 import {renderChart} from './activity.js';
 import {renderList,renderLog} from './log.js';
 import {evidence} from './evidence.js';
@@ -19,7 +20,7 @@ function route(){
 }
 function showCases(){
   const filter=el('filter').value;
-  const rows=data.results.filter(r=>filter==='all'||(!r.pending&&r.verified===(filter==='yes')));
+  const rows=data.results.filter(r=>filter==='all'||(filter==='caught'?r.detected:!r.pending&&!r.detected&&r.verified===(filter==='yes')));
   const current=rows.find(r=>r.id===selected)??rows.find(r=>r.verified)??rows.find(r=>!r.pending)??rows.at(-1);
   el('none').hidden=rows.length>0;
   renderList(el('list'),rows,current?.id,r=>{
@@ -44,12 +45,26 @@ function overview(m,results,events){
   set('revision',revision.slice(0,7)+(m.dirty?' + edits':''));
   set('total',results.length+' / '+ids.length);
   set('verified',verified);
-  set('held',results.length-verified);
+  const caught=results.filter(r=>r.detected).length;
+  const held=results.length-verified-caught;
+  set('held',held);
+  const {retries,restarts,maxGapMs,spanMs}=runFacts(events);
+  set('timing','Recorded work '+clockText(spanMs)+' · Longest event gap '+clockText(maxGapMs)+' · Restarts '+restarts);
+  set('brief',ended?verified+' new tests caught bugs that the original suite missed.'+(caught?' Already covered by existing tests — '+caught+'.':''):'Testing small changes on disposable copies of the checkout code.');
+  set('handoff',[
+    held?held+' to inspect in the Needs review filter.':'',
+    retries?retries+' automatic '+(retries===1?'retry.':'retries.'):'',
+    mode==='rehearsal'?'Practice run only.':'',
+    'This gate covers the run’s base commit. Check each pull request separately.'
+  ].filter(Boolean).join(' '));
   set('elapsed',[Math.floor(elapsed/3600),Math.floor(elapsed/60)%60,elapsed%60].map(n=>String(n).padStart(2,'0')).join(':'));
   set('when',new Date(start).toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'}));
   set('gate',gate.eligible?'Passed on main':gate.gate==='OK'?'Unconfirmed':gate.gate);
   el('gate').className=gate.eligible?'ok':'tag';
-  set('decision',status==='interrupted'?'Shift interrupted. All proposals held.':ended?(reviewable+' proposals ready for human review. No changes applied.'):'Awaiting final scan check. Proposals stay local.');
+  let decision='Awaiting final scan. Proposals stay local.';
+  if(ended)decision=reviewable+' ready to review. Nothing merged.';
+  if(status==='interrupted')decision='Shift interrupted. All proposals held.';
+  set('decision',decision);
   set('start',start.slice(11,19));
   set('end',end.slice(11,19)+' UTC');
   renderChart(el('chart'),events,Date.parse(start),Date.parse(end));
@@ -72,7 +87,7 @@ async function refresh(){
   }catch{set('status','Disconnected · retrying');}
 }
 el('download').onclick=()=>{
-  const url=URL.createObjectURL(new Blob([report(data.manifest,data.results.filter(r=>!r.pending))],{type:'text/markdown'}));
+  const url=URL.createObjectURL(new Blob([report(data.manifest,data.results.filter(r=>!r.pending),data.events)],{type:'text/markdown'}));
   const link=document.createElement('a');
   link.href=url;
   link.download='falsegreen-'+data.manifest.mode+'.md';

@@ -1,3 +1,4 @@
+import {explain} from './verdict.js';
 import {matrix} from './matrix.js';
 import {timeline} from './timeline.js';
 import {verdict,label} from './log.js';
@@ -27,15 +28,18 @@ export function evidence(container,r,events){
   header.append(make('h2',label(r.id)),make('code',verdict(r),r.verified?'pass':'tag'));
   const steps=make('div');
   timeline(steps,events,r.id);
-  container.append(header,steps);
+  const {heading,body,tone}=explain(r);
+  const panel=make('div','','explanation '+tone);
+  panel.append(make('strong',heading),make('p',body));
+  container.append(header,panel,steps);
   if(r.rule)container.append(make('p',r.rule));
   if(r.from){
     const pre=make('pre');
     pre.append(make('span','−  '+r.from,'minus'),make('span','+  '+r.to,'plus'));
-    container.append(pre);
+    const detail=make('details');
+    detail.append(make('summary','See the deliberate code change'),pre);
+    container.append(detail);
   }
   if(r.codes)container.append(matrix(r.codes));
   if(r.assertion||r.proposal)container.append(proposed(r));
-  if(r.verified)container.append(make('p','The new assertion passed on the original and failed at the changed boundary.'));
-  else if(r.reason)container.append(make('p',r.reason));
 }
