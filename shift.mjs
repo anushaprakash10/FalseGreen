@@ -1,3 +1,4 @@
+import {selectCase} from './paths.mjs';
 import {resolve} from 'node:path';
 import {repair} from './repair.mjs';
 import {report} from './handover.mjs';
@@ -15,12 +16,11 @@ const source=read('sample/checkout.mjs'), tests=read('sample/check.mjs');
 const rules=JSON.parse(read('sample/rules.json'));
 const key=createHash('sha256').update(JSON.stringify([source,tests,rules,read('engine.mjs'),read('isolate.mjs')])).digest('hex').slice(0,12);
 const folder='runs/'+key;
-const selected=process.argv[2];
-if(selected && !rules.some(r=>r.id===selected))throw Error('Choose delivery, promotion or returns');
+const selected=selectCase(process.argv[2]);
 
 const results=[];
 for(const rule of rules) {
-  if(selected && selected!==rule.id) continue;
+  if(selected!=='all' && selected!==rule.id) continue;
   const dir=folder+'/'+rule.id;
   const {step,log}=storage(dir);
   const saved=name=>JSON.parse(read(dir+'/'+name+'.json'));
@@ -48,6 +48,6 @@ for(const rule of rules) {
   results.push({...saved('verify'),id:rule.id,review:saved('review')});
   console.log(rule.id,results.at(-1).verified);
 }
-const prefix=folder+'/'+(selected??'all');
+const prefix=folder+'/'+selected;
 writeFileSync(prefix+'.md',report(results));
 writeFileSync(prefix+'.json',JSON.stringify(results,null,2));

@@ -8,5 +8,5 @@ assert.equal(discount(10509), 1050);
 assert.equal(refund(5), true);
 assert.equal(refund(31), false);
 for (const fn of [shipping, discount, refund]) {
-  for (const n of [-1, 0.5, NaN]) assert.throws(() => fn(n), RangeError);
+  for (const n of [-1, 0.5, Number.NaN]) assert.throws(() => fn(n), RangeError);
 }
