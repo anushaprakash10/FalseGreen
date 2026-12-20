@@ -36,7 +36,8 @@ async function runBatch(dir,manifest,items,log) {
   const ended=new Date().toISOString();
   const latest=await quality(manifest.revision).catch(()=>({gate:'UNAVAILABLE',eligible:false}));
   if(git('rev-parse','HEAD')!==manifest.revision || git('status','--porcelain')) latest.eligible=false;
-  const updated=finish(manifest,results,latest,ended);
+  const events=readFileSync(dir+'/events.jsonl','utf8').trim().split('\n').map(line=>JSON.parse(line));
+  const updated=finish(manifest,results,latest,ended,events);
   if(updated.reviewable){
     const patch=buildPatch(results,items);
     if(patch){
@@ -45,7 +46,6 @@ async function runBatch(dir,manifest,items,log) {
       log('patch',{count:updated.reviewable});
     }
   }
-  const events=readFileSync(dir+'/events.jsonl','utf8').trim().split('\n').map(line=>JSON.parse(line));
   writeFileSync(dir+'/morning.md',report(updated,results,events));
   save(dir+'/manifest.json',updated);
   log('complete',{count:results.length,gate:latest.gate,reviewable:updated.reviewable,timeMet:updated.timeMet});

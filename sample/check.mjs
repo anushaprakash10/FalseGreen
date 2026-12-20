@@ -11,3 +11,5 @@ for (const fn of [shipping, discount, refund]) {
   for (const n of [-1, 0.5, Number.NaN]) assert.throws(() => fn(n), RangeError);
 }
 assert.equal(shipping(5000), 0);
+assert.equal(shipping(4999), 599);
+assert.equal(shipping(5001), 0);

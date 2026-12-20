@@ -92,3 +92,4 @@ h1{font-size:clamp(38px,4.4vw,56px)}
 summary{cursor:pointer;font-size:14px;color:#5144af;font-weight:550}
 details[open] summary{margin-bottom:10px}
 .skipped{color:var(--muted)}
+#timing{font:12px/1.6 var(--mono);color:var(--muted);margin-top:7px}

@@ -1,3 +1,4 @@
+import {runFacts,clockText} from './facts.js';
 import {renderChart} from './activity.js';
 import {renderList,renderLog} from './log.js';
 import {evidence} from './evidence.js';
@@ -47,13 +48,14 @@ function overview(m,results,events){
   const caught=results.filter(r=>r.detected).length;
   const held=results.length-verified-caught;
   set('held',held);
-  const retries=events.filter(e=>e.event==='retry').length;
+  const {retries,restarts,maxGapMs,spanMs}=runFacts(events);
+  set('timing','Recorded work '+clockText(spanMs)+' · Longest event gap '+clockText(maxGapMs)+' · Restarts '+restarts);
   set('brief',ended?verified+' new tests caught bugs that the original suite missed.'+(caught?' Already covered by existing tests — '+caught+'.':''):'Testing small changes on disposable copies of the checkout code.');
   set('handoff',[
     held?held+' to inspect in the Needs review filter.':'',
     retries?retries+' automatic '+(retries===1?'retry.':'retries.'):'',
     mode==='rehearsal'?'Practice run only.':'',
-    'The gate covers main. Proposed tests need a separate pull request check.'
+    'This gate covers the run’s base commit. Check each pull request separately.'
   ].filter(Boolean).join(' '));
   set('elapsed',[Math.floor(elapsed/3600),Math.floor(elapsed/60)%60,elapsed%60].map(n=>String(n).padStart(2,'0')).join(':'));
   set('when',new Date(start).toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'}));

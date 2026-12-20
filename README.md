@@ -92,3 +92,7 @@ A green result for the original and a missed bug on the altered copy exposes a g
 [Build notes](docs/development.md) · [Short rehearsal evidence](docs/rehearsal.jsonl) · [SonarQube](https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen)
 
 The short rehearsal on 2edd582 ran for 4 minutes 36 seconds, with a retry. It produced two verified suggestions and one withheld suggestion. The new sample tests for free shipping at 5000 cents and postal code AD100 came from that run. The precision proposal returned a string instead of the required number and was withheld. On subsequent runs the two accepted cases should read as already covered. This rehearsal cannot substitute for the six-hour log.
+
+### Reading the time evidence
+
+Recorded work starts at the first experiment and ends at the last finished one. The report shows the largest gap between consecutive events, distinct completions, retries and restarts. Startup and report generation cannot extend the measured work span. The six-hour indicator also checks the run type, completion count and restarts. A long model call can leave a gap. Inspect the actual UTC events and check for sleep or manual intervention before making an unattended claim. No heartbeat or idle wait adds work to the queue.
