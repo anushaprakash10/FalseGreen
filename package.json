@@ -4,7 +4,12 @@
   "description": "",
   "scripts": {
     "test": "node --test test/*.test.mjs",
-    "start": "node shift.mjs"
+    "start": "node shift.mjs",
+    "dashboard": "node server.mjs",
+    "preflight": "node night.mjs preflight",
+    "rehearse": "node night.mjs rehearsal",
+    "overnight": "caffeinate -i node night.mjs overnight",
+    "resume": "caffeinate -i node night.mjs resume"
   },
   "keywords": [],
   "author": "",
@@ -13,6 +18,7 @@
   "dependencies": {
     "@future-agi/omega-core": "^1.8.1",
     "@future-agi/omega-memory": "^1.8.1",
-    "@future-agi/omega-sdk": "^1.8.1"
+    "@future-agi/omega-sdk": "^1.8.1",
+    "validator": "13.15.35"
   }
 }

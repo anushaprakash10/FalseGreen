@@ -5,6 +5,8 @@ const model = createOllamaChatProvider({
   baseUrl: 'http://127.0.0.1:11434',
   model: 'qwen3:4b',
   think: false,
+  timeoutMs: 240000,
+  options: {num_predict: 2600,temperature:0.1},
   numCtx: 16384
 });
 
@@ -13,8 +15,8 @@ const helper = async (name, instructions, prompt) => {
   return result.content.split('</think>').at(-1).trim();
 };
 
-export async function inspect(rule) {
-  const response = await helper('Inspector', 'Return ONLY the exact boundary as one integer. No explanation.', `rule: ${rule}`);
+export async function inspect(rule, findings=[]) {
+  const response = await helper('Inspector', 'Suggest the exact function call and expected output to test this contract at the boundary or supplied example. One short line only.', `Sonar rules on target: ${findings.join(",") || "none"}. Contract: ${rule}`);
   return response;
 }
 

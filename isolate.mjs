@@ -1,10 +1,10 @@
 import {mkdtempSync, writeFileSync, rmSync} from 'node:fs';
 import {join} from 'node:path';
-import {tmpdir} from 'node:os';
+
 import {spawnSync} from 'node:child_process';
 
 export function run(source, tests) {
-  const dir = mkdtempSync(join(tmpdir(), 'fg-'));
+  const dir = mkdtempSync(join(process.cwd(), '.fg-tmp-'));
   try {
     writeFileSync(join(dir, 'checkout.mjs'), source);
     writeFileSync(join(dir, 'check.mjs'), tests);

@@ -1,0 +1,71 @@
+import {readFileSync,unlinkSync,writeFileSync,mkdirSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {batch,save} from './batch.mjs';
+import {preflight,git} from './checks.mjs';
+import {storage} from './state.mjs';
+import {prioritize} from './schedule.mjs';
+import {executeCase} from './nightly.mjs';
+import {quality} from './sonar.mjs';
+import {finish} from './finish.mjs';
+import {corpus} from './corpus.mjs';
+import {report} from './dashboard/report.js';
+
+process.env.TIRION_HOME=resolve('local');
+const read=file=>JSON.parse(readFileSync(file,'utf8'));
+const current='runs/current.json';
+const lock='runs/worker.pid';
+function acquire(){
+  mkdirSync('runs',{recursive:true});
+  try {writeFileSync(lock,String(process.pid),{flag:'wx'});}
+  catch(error){
+    if(error.code!=='EEXIST') throw error;
+    try {process.kill(Number(read(lock)),0);}
+    catch(e){
+      if(e.code!=='ESRCH') throw e;
+      unlinkSync(lock);
+      return acquire();
+    }
+    throw Error('A worker is running');
+  }
+}
+async function runBatch(dir,manifest,items,log) {
+  const execute=item=>executeCase(dir+'/'+item.id,item,manifest.sonar,log);
+  const results=await batch(items,dir,execute,log,()=>
+    manifest.mode==='overnight' && Date.now()-Date.parse(manifest.start)>=22500000);
+  const ended=new Date().toISOString();
+  const latest=await quality(manifest.revision).catch(()=>({gate:'UNAVAILABLE',eligible:false}));
+  if(git('rev-parse','HEAD')!==manifest.revision || git('status','--porcelain')) latest.eligible=false;
+  const updated=finish(manifest,results,latest,ended);
+  writeFileSync(dir+'/morning.md',report(updated,results));
+  save(dir+'/manifest.json',updated);
+  log('complete',{count:results.length,gate:latest.gate,reviewable:updated.reviewable,timeMet:updated.timeMet});
+  console.log(dir+'/morning.md',updated.verified,'verified',updated.reviewable,'reviewable');
+  if(updated.failed || !latest.eligible || (manifest.mode==='overnight'&&!updated.timeMet)) process.exitCode=1;
+}
+async function start(mode) {
+  const resume=mode==='resume';
+  const folder=resume?read(current).folder:mode+'-'+Date.now();
+  if(!/^(rehearsal|overnight)-\d+$/.test(folder)) throw Error('Invalid mode');
+  const dir='runs/'+folder;
+  const file=dir+'/manifest.json';
+  const check=await preflight(folder.startsWith('overnight'));
+  const all=prioritize(corpus(),check.sonar);
+  const ids=all.map(i=>i.id).filter(id=>mode==='overnight'||['delivery','postal-AD-accept','currency-AED'].includes(id));
+  const manifest=resume?read(file):{...check,ids,mode,start:new Date().toISOString(),status:'running',restarts:0};
+  if(resume){
+    if(manifest.status==='complete'||manifest.revision!==check.revision||check.dirty||manifest.dirty) throw Error('Resume requires unfinished run on identical clean commit');
+    manifest.restarts++;
+  }
+  const {log}=storage(dir);
+  save(file,manifest);
+  save(current,{folder});
+  log(resume?'resume':'open',{mode:manifest.mode,revision:check.revision,gate:check.sonar.gate,issues:check.sonar.issues.length});
+  console.log(dir,manifest.ids.length,'experiments');
+  await runBatch(dir,manifest,manifest.ids.map(id=>all.find(item=>item.id===id)),log);
+}
+const mode=process.argv[2];
+if(mode==='preflight') console.log(await preflight());
+else {
+  acquire();
+  try {await start(mode);} finally {unlinkSync(lock);}
+}

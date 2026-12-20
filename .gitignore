@@ -9,3 +9,4 @@ coverage/
 !/local/config/
 /local/config/*
 !/local/config/user-settings.toml
+.fg-tmp-*/

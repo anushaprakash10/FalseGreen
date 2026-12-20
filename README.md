@@ -40,3 +40,41 @@ Run the same command after interrupting the process during a later stage. Compar
 ## Event evidence
 
 This is a development build. The short local regression tests do not establish the required six unattended hours. SonarQube Cloud, the passing main quality gate, public run evidence, recorded demo and sponsor feedback must be verified separately before submission.
+
+## Overnight operator guide
+
+Use Node 24, the bundled local Tirion profile and a running local Ollama server with qwen3:4b. Use a clean checkout of the scanned commit. No cloud LLM or Sonar token is needed. The following commands assume macOS.
+
+```sh
+npm run dashboard
+```
+
+Open http://127.0.0.1:4173 in your browser. Leave this read-only server open. In a second terminal in the project root, run these commands individually.
+
+```sh
+npm run preflight
+npm run rehearse
+```
+
+Preflight checks Git, the Tirion executable, the local model and the public [SonarQube Cloud analysis](https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen). Rehearsal exercises shipping, postal validation and currency precision. Inspect the evidence and worker failures before starting a fresh shift. Local edits are allowed in rehearsal only, and keep results on hold.
+
+For a recovery demonstration on a clean commit, interrupt a separate rehearsal after one finished step during a later step. Use Ctrl+C and then `npm run resume`. Compare the original UTC log and stage files before and after. Resume reads runs/current.json. Starting a fresh shift changes that pointer. Omega can revisit an interrupted tool, so each tool also checks for its atomically saved output. An unfinished step can repeat. Do not interrupt the qualifying run.
+
+Plug in the Mac, keep its lid open and internet available, disable scheduled restarts for the run if applicable, and allow at least seven hours. Start once from a clean, passing revision.
+
+```sh
+npm run overnight
+```
+
+This uses caffeinate -i for the worker lifetime. Leave the worker, model and checkout alone. No replies or manual restarts. The queue stops taking new work after 6h15 or when exhausted, whichever comes first. A case in progress can finish. There is no idle padding. Performance varies. An early finish or resumed run cannot establish six uninterrupted hours. Check for sleep or long gaps yourself even when the duration check passes.
+
+### What to inspect in the morning
+
+- runs/overnight-*/events.jsonl records UTC handoffs, attempts and results. manifest.json records the commit, queue, timestamps, restarts and gate snapshots. Inspect these before publishing evidence. Keep model transcripts, checkpoints and machine paths private.
+- morning.md and the dashboard summarize evidence. Open an experiment for the mutation and four process exit codes. A failed worker, a pre-existing detection or an unexpected suggestion never earns verification. Workers retry once and stop the queue after three consecutive worker failures.
+- The scheduler prioritizes files with more unresolved findings from the first 100 returned by SonarQube. Inspector receives matching rule IDs. Tirion drafts the assertion. The deterministic verifier runs only allowlisted assertions. Omega Reviewer comments on the outcome in the local case record. The final decision requires local verification and matching green main analyses at both ends. A missing final analysis holds all proposals. Unpublished tests have no independent cloud gate. Review before applying.
+- The dashboard is local and read-only. Export saves a Markdown copy in your browser downloads. To stop the server press Ctrl+C. Never commit the entire runs directory.
+
+### Benchmark
+
+The suite includes three checkout boundaries, two postal-validation changes per supported destination and currency precision changes checked against Node Intl. The purpose is to examine explicit contracts. It does not discover arbitrary application rules. Postal examples adapt [validator.js test vectors](https://github.com/validatorjs/validator.js/blob/9ff342479591ca5a43cb30000195bcf55c1bbed9/test/validators.test.js) under the [MIT license](sample/VALIDATOR-LICENSE.txt). Where needed an invalid example was constructed by appending an exclamation mark.

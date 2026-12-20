@@ -1,0 +1,217 @@
+[
+  {
+    "locale": "AD",
+    "valid": "AD100",
+    "invalid": "AD100!"
+  },
+  {
+    "locale": "AU",
+    "valid": "4000",
+    "invalid": "4000!"
+  },
+  {
+    "locale": "AZ",
+    "valid": "AZ0100",
+    "invalid": " AZ0100"
+  },
+  {
+    "locale": "BA",
+    "valid": "76300",
+    "invalid": "1234"
+  },
+  {
+    "locale": "BD",
+    "valid": "1000",
+    "invalid": "0999"
+  },
+  {
+    "locale": "BG",
+    "valid": "1000",
+    "invalid": "1000!"
+  },
+  {
+    "locale": "BR",
+    "valid": "39100-000",
+    "invalid": "79800A12"
+  },
+  {
+    "locale": "BY",
+    "valid": "225320",
+    "invalid": "test 225320"
+  },
+  {
+    "locale": "CA",
+    "valid": "L4T 0A5",
+    "invalid": "        "
+  },
+  {
+    "locale": "CN",
+    "valid": "150237",
+    "invalid": "141234"
+  },
+  {
+    "locale": "CO",
+    "valid": "050034",
+    "invalid": "11001"
+  },
+  {
+    "locale": "CZ",
+    "valid": "20134",
+    "invalid": "20134!"
+  },
+  {
+    "locale": "DO",
+    "valid": "12345",
+    "invalid": "A1234"
+  },
+  {
+    "locale": "ES",
+    "valid": "01001",
+    "invalid": "123"
+  },
+  {
+    "locale": "FR",
+    "valid": "75008",
+    "invalid": "44 522"
+  },
+  {
+    "locale": "GB",
+    "valid": "TW8 9GS",
+    "invalid": "TW8 9GS!"
+  },
+  {
+    "locale": "GR",
+    "valid": "022 93",
+    "invalid": "022 93!"
+  },
+  {
+    "locale": "HT",
+    "valid": "HT1234",
+    "invalid": "HT123"
+  },
+  {
+    "locale": "ID",
+    "valid": "10210",
+    "invalid": "10210!"
+  },
+  {
+    "locale": "IE",
+    "valid": "A65 TF12",
+    "invalid": "123"
+  },
+  {
+    "locale": "IL",
+    "valid": "10200",
+    "invalid": "123"
+  },
+  {
+    "locale": "IN",
+    "valid": "364240",
+    "invalid": "123"
+  },
+  {
+    "locale": "IR",
+    "valid": "4351666456",
+    "invalid": "43516 6456"
+  },
+  {
+    "locale": "JP",
+    "valid": "135-0000",
+    "invalid": "135-0000!"
+  },
+  {
+    "locale": "KR",
+    "valid": "17008",
+    "invalid": "1412347"
+  },
+  {
+    "locale": "LI",
+    "valid": "9485",
+    "invalid": "9485!"
+  },
+  {
+    "locale": "LK",
+    "valid": "11500",
+    "invalid": "1234"
+  },
+  {
+    "locale": "MC",
+    "valid": "98000",
+    "invalid": "123412"
+  },
+  {
+    "locale": "MG",
+    "valid": "101",
+    "invalid": "101!"
+  },
+  {
+    "locale": "MT",
+    "valid": "VLT2345",
+    "invalid": "VLT2345!"
+  },
+  {
+    "locale": "MY",
+    "valid": "56000",
+    "invalid": "56000!"
+  },
+  {
+    "locale": "NL",
+    "valid": "1012 SZ",
+    "invalid": "1234"
+  },
+  {
+    "locale": "NP",
+    "valid": "10811",
+    "invalid": "11977"
+  },
+  {
+    "locale": "NZ",
+    "valid": "7843",
+    "invalid": "7843!"
+  },
+  {
+    "locale": "PK",
+    "valid": "25000",
+    "invalid": "5400"
+  },
+  {
+    "locale": "PL",
+    "valid": "47-260",
+    "invalid": "47-260!"
+  },
+  {
+    "locale": "PR",
+    "valid": "00979",
+    "invalid": "00979!"
+  },
+  {
+    "locale": "PT",
+    "valid": "4829-489",
+    "invalid": "4829-489!"
+  },
+  {
+    "locale": "SE",
+    "valid": "12994",
+    "invalid": "12994!"
+  },
+  {
+    "locale": "SG",
+    "valid": "308215",
+    "invalid": "308215!"
+  },
+  {
+    "locale": "TH",
+    "valid": "10250",
+    "invalid": "T1025"
+  },
+  {
+    "locale": "TW",
+    "valid": "360",
+    "invalid": "360!"
+  },
+  {
+    "locale": "UA",
+    "valid": "65000",
+    "invalid": "65000!"
+  }
+]

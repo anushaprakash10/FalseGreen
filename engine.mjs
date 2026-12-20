@@ -18,7 +18,8 @@ export function experiment(source, tests, mutant, extra = '') {
 
 // Only execute the trusted rule's assertion. Never evaluate arbitrary model text.
 export function verifyProposal(source, tests, rule, proposal) {
-  const normalize = text => text.trim().replace(/;$/, '').replace(/[ \t]/g, '');
+  const normalize = text => text.trim().replace(/;$/, '').replaceAll("'", '"').split('"')
+    .map((part,index)=>index%2?part:part.replaceAll(/[ \t]/g,'')).join('"');
   if (normalize(proposal) !== normalize(rule.expected)) {
     return {verified:false, reason:'Unexpected test, withheld'};
   }
