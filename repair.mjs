@@ -5,26 +5,27 @@ import {mkdtempSync,mkdirSync,readFileSync,writeFileSync,rmSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {withSchema} from './relay.mjs';
 
-function schema(fn){
+import {named,normalize} from './named.mjs';
+import {argumentsFor} from './focus-schema.mjs';
+
+export function schema(item,used){
   const types={refund:'boolean',postal:'boolean',displayUnits:'string'};
-  const count=['postal','displayUnits'].includes(fn)?2:1;
-  const type=['postal','minor'].includes(fn)?'string':'integer';
-  const args={type:'array',minItems:count,maxItems:count,items:{type}};
-  if(fn==='displayUnits'){
-    delete args.items;
-    args.prefixItems=[{type:'integer'},{type:'string'}];
-  }
-  return {type:'object',properties:{args,value:{type:types[fn]??'integer'}},required:['args','value'],additionalProperties:false};
+  const specs=argumentsFor(item,used);
+  const properties=Object.fromEntries(named(item.fn).map((name,i)=>[name,specs[i]]));
+  properties.originalValue={type:types[item.fn]??'integer'};
+  return {type:'object',properties,required:Object.keys(properties),additionalProperties:false};
 }
-export async function repair(item,suggestion,feedback=''){
-  const prompt=`Design a new regression assertion for ${item.fn}. Return JSON only with args (array of function arguments) and value (expected literal for ORIGINAL). Choose inputs making mutant disagree. No code.
-Contract: ${item.rule}
-Original: ${item.source}
-Mutation: replace ${item.from} with ${item.to}
+export async function repair(item,suggestion,feedback='',used=new Set()){
+  const format=schema(item,used);
+  const prompt=`Create one new assertion for ${item.fn}. Output only JSON fields ${format.required.join(', ')}.
+A BROKEN version replaced ${item.from} with ${item.to}. Choose input exposing that bug. Never use its output.
+Inspector: ${suggestion}
+${feedback}
 Existing tests: ${item.tests}
-Inspector strategy: ${suggestion}
-${feedback} /no_think`;
-  return withSchema(schema(item.fn),async port=>{
+CORRECT source: ${item.source}
+Business contract: ${item.rule}
+Choose arguments from ${JSON.stringify(format.properties)}. Calculate originalValue following only the CORRECT contract for your chosen arguments. /no_think`;
+  return withSchema(format,async port=>{
     const home=mkdtempSync(resolve('local/worker-'));
     try{
       mkdirSync(home+'/config');
@@ -34,7 +35,7 @@ ${feedback} /no_think`;
         '--mode','ask','--deny-tool','*','--reasoning-effort','none','--prompt',prompt,
         '--format','result-json','--prompt-permission-mode','fail-on-ask'
       ],{timeout:180000,env:{...process.env,TIRION_HOME:home}});
-      return JSON.parse(stdout).final_text.trim();
+      return normalize(item.fn,JSON.parse(stdout).final_text);
     }finally{rmSync(home,{recursive:true,force:true});}
   });
 }

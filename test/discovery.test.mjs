@@ -15,8 +15,8 @@ test('a disconnected model stream rejects the request without crashing the worke
 test('retries stop at success, original failure or third attempt',async()=>{
   for(const reasons of [['invalid','survivor',undefined],['original failed'],['survivor','survivor','survivor']]){
     const calls=[];
-    const result=await discover({step:(_,fn)=>fn(),log:()=>{},repair:f=>calls.push(f),
-      verify:n=>({verified:!reasons[n-1],reason:reasons[n-1]})});
+    const result=await discover({step:(_,fn)=>fn(),log:()=>{},repair:f=>JSON.stringify({args:[calls.push(f)],value:0}),
+      verify:()=>({verified:!reasons[calls.length-1],reason:reasons[calls.length-1]})});
     assert.equal(calls.length,reasons.length);
     assert.equal(result.verified,!reasons.at(-1));
   }
@@ -38,4 +38,21 @@ test('unknown functions, newlines and nested arguments are rejected',()=>{
   for(const [fn,args] of [['toString',[]],['postal',['US','a\nb']],['refund',[[2]]]]){
     assert.throws(()=>compileProposal({fn},JSON.stringify({args,value:true})));
   }
+});
+
+import {schema} from '../repair.mjs';
+import {corpus} from '../corpus.mjs';
+import {normalize} from '../named.mjs';
+test('schema narrows inputs without prescribing any output',()=>{
+  for(const item of corpus()){
+    const {properties}=schema(item,new Set());
+    assert.deepEqual(Object.keys(properties.originalValue),['type']);
+    assert.ok(Object.values(properties).every(x=>!x.enum||x.enum.length>0),item.id);
+  }
+  const refund=corpus().find(item=>item.fn==='refund');
+  const {days}=schema(refund,new Set([29])).properties;
+  assert.ok(!days.enum.includes(29));
+  assert.ok(days.enum.length>=2);
+  assert.equal(normalize('refund','{"days":12,"originalValue":true,"extra":1}'),'');
+  assert.equal(normalize('refund','{"days":12,"originalValue":true}'),'{"args":[12],"value":true}');
 });

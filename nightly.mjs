@@ -49,7 +49,7 @@ export async function executeCase(dir,item,sonar,log) {
     repair:stage('repair',()=>repair(item,saved('inspect'))),
     verify:stage('verify',()=>discover({
       id,step,log,
-      repair:feedback=>feedback?repair(item,saved('inspect'),feedback):saved('repair'),
+      repair:(feedback,used)=>feedback?repair(item,saved('inspect'),feedback,used):saved('repair'),
       verify:p=>verifyProposal(source,tests,item,p)
     })),
     review:stage('review',()=>safeReview(()=>review(rule,saved('verify').assertion,saved('verify').verified,saved('verify').reason),id,log))
