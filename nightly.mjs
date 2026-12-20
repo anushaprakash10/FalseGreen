@@ -31,7 +31,7 @@ export async function executeCase(dir,item,sonar,log) {
     inspect:stage('inspect',()=>inspect(rule,findings)),
     repair:stage('repair',()=>repair(rule,saved('inspect'))),
     verify:stage('verify',()=>verifyProposal(source,tests,item,saved('repair'))),
-    review:stage('review',()=>review(rule,saved('repair'),saved('verify').verified))
+    review:stage('review',()=>review(rule,saved('repair'),saved('verify').verified,saved('verify').reason))
   };
   const flow=await workflow(dir,jobs);
   if(flow.status!=='succeeded') throw Error('Omega failed');

@@ -1,7 +1,8 @@
 import {tirionPath} from './paths.mjs';
 import {spawnSync} from 'node:child_process';
 export function repair(rule, suggestion) {
-  const prompt = `Write a single line of JavaScript test code for a Node 24 ES module that uses the 'assert' module. The test should be a single assert.equal call that matches the given rule and suggestion. The rule is: ${rule}. The suggestion is: ${suggestion}. Do not include any prose, markdown, or extra text. Only return the test line for the exact threshold or supplied example (preserve string case and spaces), using the named function directly. /no_think`;
+  const fn=rule.split('(')[0];
+  const prompt = `Write a single line of JavaScript test code for a Node 24 ES module that uses the 'assert' module. The test should be a single assert.equal call that matches the given rule and suggestion. The rule is: ${rule}. Input hint only: ${suggestion}. Use exactly assert.equal(${fn}(...), expectedValue); The only available function is ${fn}. Do not include any prose, markdown, or extra text. Only return the test line for the exact threshold or supplied example (preserve string case and spaces), using the named function directly. /no_think`;
   const result = spawnSync(tirionPath(), [
     '--mode', 'ask',
     '--deny-tool', '*',

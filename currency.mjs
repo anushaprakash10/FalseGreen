@@ -5,8 +5,8 @@ export function currencyRules(codes) {
     return {
       id:'currency-'+code,
       rule:`minor("${code}") must return ${digits} minor unit digits for ${code}.`,
-      from:`"${code}": ${digits}`,
-      to:`"${code}": ${digits+1}`,
+      from:'return precision[code];',
+      to:`return code === "${code}" ? ${digits+1} : precision[code];`,
       expected:`assert.equal(minor("${code}"), ${digits});`
     };
   });

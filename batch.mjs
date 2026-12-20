@@ -32,7 +32,7 @@ export async function batch(items,dir,execute,log,stop=()=>false) {
       continue;
     }
     fs.mkdirSync(itemDir,{recursive:true});
-    log('experiment',{id:item.id});
+    log('experiment',{id:item.id,rule:item.rule,file:item.file,from:item.from,to:item.to});
     const result=await attempt(item,execute,log);
     save(resultPath,result);
     log('finished',{id:item.id,verified:result.verified,failed:Boolean(result.failed)});

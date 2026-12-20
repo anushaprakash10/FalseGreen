@@ -14,19 +14,26 @@ export function renderLog(container,events) {
   });
   container.replaceChildren(...rows);
 }
-export function renderList(container,results,filter,open) {
-  const filteredResults=results.filter(result=>filter==='all'|| result.verified===(filter==='yes'));
-  const buttons=filteredResults.map(result=>{
-    const label=result.failed?'Worker failed':result.detected?'Already caught':'Withheld';
+export function label(id){
+  const [type,code,kind]=id.split('-');
+  if(type==='currency')return code+' precision';
+  if(type==='postal')return code+' postal · '+kind;
+  return ({delivery:'Free shipping',returns:'Refund window',promotion:'Discount threshold'})[id]??id;
+}
+export function verdict(r){
+  if(r.pending)return r.interrupted?'Interrupted':'In progress';
+  if(r.detected)return 'Caught';
+  if(r.failed)return 'Error';
+  return r.verified?'Verified':'Withheld';
+}
+export function renderList(container,rows,selected,open) {
+  const buttons=rows.map(r=>{
     const button=element('button','','case');
-    button.toggleAttribute('data-held',!result.verified);
-    const desc=element('span','');
-    desc.append(element('strong',result.id),element('small',result.rule));
-    button.append(element('span',result.verified?'✓':'–','symbol'),desc,
-      element('span',result.verified?'Verified':label,'tag'),element('span','→'));
-    button.onclick=()=>open(result);
+    button.setAttribute('aria-pressed',String(selected===r.id));
+    button.append(element('strong',label(r.id)),element('span',verdict(r),r.verified?'ok':'tag'),
+      element('small',r.file??''));
+    button.onclick=()=>open(r);
     return button;
   });
   container.replaceChildren(...buttons);
-  return buttons.length;
 }

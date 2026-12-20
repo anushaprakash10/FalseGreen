@@ -4,30 +4,39 @@ import {evidence} from './evidence.js';
 import {report} from './report.js';
 const el=id=>document.getElementById(id);
 const set=(id,text)=>{el(id).textContent=text;};
-let data;
+let data,selected;
 function route(){
   const tab=['#live','#evidence'].includes(location.hash)?location.hash:'#report';
   for(const link of document.querySelectorAll('nav a')){
     if(link.hash===tab)link.setAttribute('aria-current','page');
     else link.removeAttribute('aria-current');
   }
+  set('headline',({'#report':'Shift report','#evidence':'Test evidence','#live':'Shift activity'})[tab]);
   el('live').hidden=tab!=='#live';
   el('report').hidden=tab!=='#report';
   document.querySelector('.grid').hidden=tab==='#live';
   globalThis.scrollTo(0,0);
 }
 function showCases(){
-  el('none').hidden=renderList(el('list'),data.results,el('filter').value,r=>{
-    evidence(el('proof'),r);
-    el('dialog').showModal();
-  })>0;
+  const filter=el('filter').value;
+  const rows=data.results.filter(r=>filter==='all'||(!r.pending&&r.verified===(filter==='yes')));
+  const current=rows.find(r=>r.id===selected)??rows.find(r=>r.verified)??rows.find(r=>!r.pending)??rows.at(-1);
+  el('none').hidden=rows.length>0;
+  renderList(el('list'),rows,current?.id,r=>{
+    selected=r.id;
+    showCases();
+    if(matchMedia('(max-width:820px)').matches)el('proof').focus();
+    else el('list').querySelector('[aria-pressed=true]').focus({preventScroll:true});
+  });
+  el('proof').replaceChildren();
+  if(current)evidence(el('proof'),current,data.events);
 }
 function overview(m,results,events){
   const {start,ended,mode,status,revision,ids,reviewable,latest}=m;
   const last=events.at(-1);
   const observed=last?.timestamp??start;
-  const stale=!ended && Date.now()-Date.parse(observed)>720000;
-  const end=ended??(stale?observed:new Date().toISOString());
+  const stale=status==='running' && !ended && Date.now()-Date.parse(observed)>720000;
+  const end=ended??(stale||status==='interrupted'?observed:new Date().toISOString());
   const verified=results.filter(r=>r.verified).length;
   const gate=latest??m.sonar;
   const elapsed=Math.floor((Date.parse(end)-Date.parse(start))/1000);
@@ -37,16 +46,12 @@ function overview(m,results,events){
   set('verified',verified);
   set('held',results.length-verified);
   set('elapsed',[Math.floor(elapsed/3600),Math.floor(elapsed/60)%60,elapsed%60].map(n=>String(n).padStart(2,'0')).join(':'));
-  set('when',mode+'   /   '+new Date(start).toLocaleDateString('en',{day:'numeric',month:'long',year:'numeric'}));
-  set('headline',ended?verified+(verified===1?' test gap verified':' test gaps verified'):'Testing the tests');
-  set('none',results.length || ended?'No matching results.':'Waiting for the first result · '+[last?.id,last?.stage].filter(Boolean).join(' / '));
-  set('summary',ended?'Each verified assertion passes on original code and catches a mutation the existing suite missed.':'Omega is checking checkout rules. Tirion proposes a test for each mutation that slips through.');
-  set('gate',gate.eligible?'Passed on main':gate.gate==='OK'?'Revision unconfirmed':gate.gate);
-  el('gate').className=gate.eligible?'mint':'amber';
-  set('decision',ended?(reviewable+' proposals ready for human review. No changes applied.'):'Awaiting final scan check. Proposals stay local.');
+  set('when',new Date(start).toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'}));
+  set('gate',gate.eligible?'Passed on main':gate.gate==='OK'?'Unconfirmed':gate.gate);
+  el('gate').className=gate.eligible?'ok':'tag';
+  set('decision',status==='interrupted'?'Shift interrupted. All proposals held.':ended?(reviewable+' proposals ready for human review. No changes applied.'):'Awaiting final scan check. Proposals stay local.');
   set('start',start.slice(11,19));
   set('end',end.slice(11,19)+' UTC');
-  set('latest',[last?.id,last?.stage,last?.event].filter(Boolean).join(' · '));
   renderChart(el('chart'),events,Date.parse(start),Date.parse(end));
 }
 async function refresh(){
@@ -59,7 +64,7 @@ async function refresh(){
     el('content').hidden=!data.manifest;
     el('empty').hidden=Boolean(data.manifest);
     if(!data.manifest)return set('status','Idle');
-    overview(data.manifest,data.results,data.events);
+    overview(data.manifest,data.results.filter(r=>!r.pending),data.events);
     if(changed){
       showCases();
       renderLog(el('events'),data.events);
@@ -67,7 +72,7 @@ async function refresh(){
   }catch{set('status','Disconnected · retrying');}
 }
 el('download').onclick=()=>{
-  const url=URL.createObjectURL(new Blob([report(data.manifest,data.results)],{type:'text/markdown'}));
+  const url=URL.createObjectURL(new Blob([report(data.manifest,data.results.filter(r=>!r.pending))],{type:'text/markdown'}));
   const link=document.createElement('a');
   link.href=url;
   link.download='falsegreen-'+data.manifest.mode+'.md';

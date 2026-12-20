@@ -4,7 +4,7 @@ import {snapshot} from './snapshot.mjs';
 const pages=new Map([
   ['/','index.html'], ['/app.js','app.js'], ['/style.css','style.css'],
   ['/activity.js','activity.js'],['/log.js','log.js'],['/evidence.js','evidence.js'],
-  ['/report.js','report.js'],['/dawn.svg','dawn.svg']
+  ['/report.js','report.js'],['/matrix.js','matrix.js'],['/timeline.js','timeline.js']
 ]);
 const mime={css:'text/css',html:'text/html',js:'text/javascript',svg:'image/svg+xml'};
 function send(res,type,content) {

@@ -18,5 +18,17 @@ export function snapshot() {
     const resultPath=join(dir,id,'result.json');
     if (existsSync(resultPath)) results.push(read(resultPath));
   }
+  if(!manifest.ended) {
+    try { process.kill(read('runs/worker.pid'),0); }
+    catch {manifest.status='interrupted';}
+  }
+  const experiment=events.findLast(e=>e.event==='experiment');
+  const active=experiment?.id;
+  const pending=manifest.ids.filter(id=>id===active&&!results.some(r=>r.id===id));
+  for(const result of [...results,...pending.map(id=>({...experiment,id,pending:true,interrupted:manifest.status==='interrupted'}))]){
+    const file=join(dir,result.id,'repair.json');
+    if(existsSync(file))result.proposal=read(file).slice(0,500);
+    if(result.pending)results.push(result);
+  }
   return {manifest,events,results};
 }

@@ -1,40 +1,35 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>FalseGreen · Night Shift</title>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shift report — FalseGreen</title>
 <link rel="stylesheet" href="/style.css"><script type="module" src="/app.js"></script></head>
 <body>
 <header><div class="wrap bar">
-<a class="brand" href="#report"><svg viewBox="0 0 32 32" width="32" aria-hidden="true"><path fill="#86e9ba" d="M2 4h26l-6 7H10v4h10l-6 7h-4v6H2z"/><circle cx="24" cy="24" r="4" fill="#ffc18a"/></svg>FalseGreen</a>
-<nav aria-label="Dashboard"><a href="#report">Morning report</a><a href="#evidence">Evidence</a><a href="#live">Activity</a></nav>
+<a class="brand" href="#report"><svg viewBox="0 0 32 32" width="30" aria-hidden="true"><path fill="currentColor" d="M0 3h30l-6 7H8v5h13l-6 7H8v7H0z"/><path fill="#78a280" d="M17 29l12-14v14z"/></svg>FalseGreen</a>
+<nav aria-label="Dashboard"><a href="#report">Report</a><a href="#evidence">Evidence</a><a href="#live">Activity</a></nav>
 <a class="repo" href="https://github.com/anushaprakash10/FalseGreen" target="_blank" rel="noreferrer">GitHub ↗</a>
 </div></header>
 <main class="wrap">
-<div class="crumb"><span>anushaprakash10 <b>/</b> FalseGreen</span><span id="revision"></span><span id="status" role="status">Connecting…</span></div>
-<div id="empty" hidden><h1>No shifts recorded</h1><p>Run <code>npm run rehearse</code> in the project directory to start your first experiment.</p></div>
+<div id="empty" hidden><h1>No shifts recorded</h1><p>Run <code>npm run rehearse</code> to start a local experiment.</p></div>
+<div class="meta"><span id="when"></span><span id="status" role="status">Connecting…</span></div>
 <div id="content" hidden>
+<div class="heading"><h1 id="headline">Shift report</h1><button id="download"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1v9M4 6l4 4 4-4M2 10v4h12v-4"/></svg>Export report</button></div>
 <section id="report">
-<div class="hero">
-<div class="kicker" id="when"></div><h1 id="headline">Morning report</h1>
-<p id="summary"></p>
-<div class="actions"><a href="#evidence" class="primary">Review evidence <span>→</span></a><button id="download">↓ &nbsp; Export report</button></div>
+<div class="ledger">
+<div><small>Completed</small><strong id="total"></strong></div>
+<div><small>Verified locally</small><strong id="verified"></strong></div>
+<div><small>Withheld</small><strong id="held"></strong></div>
+<div><small>Elapsed</small><strong id="elapsed"></strong></div>
+<div><a href="https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen" target="_blank" rel="noreferrer">SonarQube ↗</a><strong id="gate"></strong></div>
 </div>
-<div class="stats">
-<div>Experiments<strong id="total">—</strong></div>
-<div>Verified locally<strong class="mint" id="verified">—</strong></div>
-<div>Withheld<strong id="held">—</strong></div>
-<div>Elapsed time<strong id="elapsed">—</strong></div>
-</div>
+<div class="note"><span id="decision"></span><code id="revision"></code></div>
 </section>
 <div class="grid">
-<section class="panel" id="cases"><div class="title"><h2>Test evidence</h2><select aria-label="Filter experiments" id="filter"><option value="all">All results</option><option value="yes">Verified</option><option value="no">Withheld</option></select></div>
-<div id="list"></div><p id="none" hidden>No matching results yet.</p></section>
-<aside>
-<section class="panel"><div class="title"><h2>Quality gate</h2><a class="ext" href="https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen" target="_blank" rel="noreferrer">SonarQube ↗</a></div>
-<div id="gate"></div><p id="decision"></p></section>
-<section class="panel"><div class="title"><h2>Shift activity</h2><a class="ext" href="#live">View log →</a></div>
-<svg id="chart" role="img" aria-label="Workflow events over time"></svg><div class="times"><span id="start"></span><span id="end"></span></div><p id="latest"></p></section>
-</aside></div>
-<section class="panel" id="live" hidden><div class="title"><h2>Event history</h2><small>UTC · newest first</small></div><div id="events"></div></section>
-</div></main>
-<dialog id="dialog"><form method="dialog"><button aria-label="Close">×</button></form><article id="proof"></article></dialog>
-</body></html>
+<section id="cases"><div class="title"><h2>Experiments</h2><select aria-label="Filter experiments" id="filter"><option value="all">All results</option><option value="yes">Verified</option><option value="no">Withheld</option></select></div>
+<div id="list"></div><p id="none" hidden>No matching results.</p></section>
+<article id="proof" tabindex="-1"></article>
+</div>
+<section id="live" hidden><div class="title"><h2>Event history</h2><small>UTC · newest first</small></div>
+<svg id="chart" role="img" aria-label="Workflow events over time"></svg><div class="times"><span id="start"></span><span id="end"></span></div>
+<div id="events"></div></section>
+</div></main></body></html>

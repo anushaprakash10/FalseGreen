@@ -61,7 +61,8 @@ async function start(mode) {
   save(current,{folder});
   log(resume?'resume':'open',{mode:manifest.mode,revision:check.revision,gate:check.sonar.gate,issues:check.sonar.issues.length});
   console.log(dir,manifest.ids.length,'experiments');
-  await runBatch(dir,manifest,manifest.ids.map(id=>all.find(item=>item.id===id)),log);
+  const queue=manifest.ids.map(id=>all.find(item=>item.id===id));
+  await runBatch(dir,manifest,queue,log);
 }
 const mode=process.argv[2];
 if(mode==='preflight') console.log(await preflight());

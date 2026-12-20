@@ -19,7 +19,7 @@ export function renderChart(svg,events,start,end) {
     bar.setAttribute('width',6);
     bar.setAttribute('height',Math.max(2,h));
     bar.setAttribute('rx',2);
-    bar.setAttribute('fill',n?'#63dfb0':'#343e52');
+    bar.setAttribute('fill',n?'#146247':'#c6d2c9');
     const title=document.createElementNS(ns,'title');
     title.textContent=n+' events at '+new Date(start+(end-start)*i/72).toISOString().slice(11,19)+' UTC';
     bar.append(title);
