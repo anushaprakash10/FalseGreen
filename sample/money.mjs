@@ -6,7 +6,7 @@ const groups = {
 };
 const precision = Object.fromEntries(Object.entries(groups).flatMap(([digits,list]) =>
   list.split(' ').map(code => [code,Number(digits)])));
-export const currencies = Object.keys(precision).sort();
+export const currencies = Object.keys(precision).sort((a,b)=>a.localeCompare(b,'en'));
 
 export function minor(code) {
   if (!Object.hasOwn(precision,code)) throw new RangeError('Unsupported currency');
