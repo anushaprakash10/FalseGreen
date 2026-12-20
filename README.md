@@ -96,3 +96,9 @@ The short rehearsal on 2edd582 ran for 4 minutes 36 seconds, with a retry. It pr
 ### Reading the time evidence
 
 Recorded work starts at the first experiment and ends at the last finished one. The report shows the largest gap between consecutive events, distinct completions, retries and restarts. Startup and report generation cannot extend the measured work span. The six-hour indicator also checks the run type, completion count and restarts. A long model call can leave a gap. Inspect the actual UTC events and check for sleep or manual intervention before making an unattended claim. No heartbeat or idle wait adds work to the queue.
+
+### Mixed rehearsals
+
+Both runs used the same 12 cases on a feature branch. Neither counts toward the six hours. The [first log](runs/rehearsals/f8b1f17/events.jsonl) records zero verified tests. With named inputs and narrower choices, the [second log](runs/rehearsals/045298a/events.jsonl) records five verified, two already covered and five withheld in 5m25s. Both finished without worker errors. [Morning report](runs/rehearsals/045298a/morning.md) · [Case evidence](runs/rehearsals/045298a/evidence.md)
+
+In the second run Tirion first chose day 31, which passed on both versions. After feedback it chose day 30. That assertion passed on the original and failed on the mutation. The Andorra case also verified on attempt two. Reviewer escalated four of the five verified tests, clearing only the JPY proposal. Export was held because the revision differed from main. Six revised attempts are separate from worker retries. The queue may finish in under six hours on a fast machine. Measure actual processing time before relying on it.

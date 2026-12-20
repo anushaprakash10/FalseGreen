@@ -1,0 +1,146 @@
+{"timestamp":"2026-12-20T19:51:12.477Z","event":"open","mode":"rehearsal","revision":"045298a9e3ff06658088d6b526bbf1121795fa3f","gate":"OK","issues":0}
+{"timestamp":"2026-12-20T19:51:12.478Z","event":"experiment","id":"delivery","rule":"shipping(subtotal) costs 599 cents below 5000 cents and 0 at or above 5000.","file":"sample/checkout.mjs","from":"subtotal >= 5000","to":"subtotal > 5000"}
+{"timestamp":"2026-12-20T19:51:12.479Z","event":"started","id":"delivery","stage":"baseline"}
+{"timestamp":"2026-12-20T19:51:12.551Z","event":"done","id":"delivery","stage":"baseline"}
+{"timestamp":"2026-12-20T19:51:12.559Z","event":"finished","id":"delivery","verified":false,"failed":false}
+{"timestamp":"2026-12-20T19:51:12.559Z","event":"experiment","id":"promotion","rule":"discount(subtotal) returns 10 percent rounded down at or above 10000 cents and zero below.","file":"sample/checkout.mjs","from":"subtotal >= 10000","to":"subtotal > 10000"}
+{"timestamp":"2026-12-20T19:51:12.559Z","event":"started","id":"promotion","stage":"baseline"}
+{"timestamp":"2026-12-20T19:51:12.610Z","event":"done","id":"promotion","stage":"baseline"}
+{"timestamp":"2026-12-20T19:51:12.626Z","event":"started","id":"promotion","stage":"inspect"}
+{"timestamp":"2026-12-20T19:51:17.816Z","event":"done","id":"promotion","stage":"inspect"}
+{"timestamp":"2026-12-20T19:51:17.828Z","event":"started","id":"promotion","stage":"repair"}
+{"timestamp":"2026-12-20T19:51:39.419Z","event":"done","id":"promotion","stage":"repair"}
+{"timestamp":"2026-12-20T19:51:39.428Z","event":"started","id":"promotion","stage":"verify"}
+{"timestamp":"2026-12-20T19:51:39.548Z","event":"proof","id":"promotion","attempt":1,"verified":true}
+{"timestamp":"2026-12-20T19:51:39.549Z","event":"done","id":"promotion","stage":"verify"}
+{"timestamp":"2026-12-20T19:51:39.556Z","event":"started","id":"promotion","stage":"review"}
+{"timestamp":"2026-12-20T19:51:41.937Z","event":"done","id":"promotion","stage":"review"}
+{"timestamp":"2026-12-20T19:51:41.960Z","event":"finished","id":"promotion","verified":true,"failed":false}
+{"timestamp":"2026-12-20T19:51:41.961Z","event":"experiment","id":"returns","rule":"refund(days) returns true through day 30 inclusive and false after.","file":"sample/checkout.mjs","from":"days <= 30","to":"days < 30"}
+{"timestamp":"2026-12-20T19:51:41.961Z","event":"started","id":"returns","stage":"baseline"}
+{"timestamp":"2026-12-20T19:51:42.019Z","event":"done","id":"returns","stage":"baseline"}
+{"timestamp":"2026-12-20T19:51:42.029Z","event":"started","id":"returns","stage":"inspect"}
+{"timestamp":"2026-12-20T19:51:42.890Z","event":"done","id":"returns","stage":"inspect"}
+{"timestamp":"2026-12-20T19:51:42.897Z","event":"started","id":"returns","stage":"repair"}
+{"timestamp":"2026-12-20T19:51:59.716Z","event":"done","id":"returns","stage":"repair"}
+{"timestamp":"2026-12-20T19:51:59.725Z","event":"started","id":"returns","stage":"verify"}
+{"timestamp":"2026-12-20T19:51:59.864Z","event":"proof","id":"returns","attempt":1,"reason":"survivor","verified":false}
+{"timestamp":"2026-12-20T19:52:16.959Z","event":"proof","id":"returns","attempt":2,"verified":true}
+{"timestamp":"2026-12-20T19:52:16.959Z","event":"done","id":"returns","stage":"verify"}
+{"timestamp":"2026-12-20T19:52:16.968Z","event":"started","id":"returns","stage":"review"}
+{"timestamp":"2026-12-20T19:52:19.172Z","event":"done","id":"returns","stage":"review"}
+{"timestamp":"2026-12-20T19:52:19.194Z","event":"finished","id":"returns","verified":true,"failed":false}
+{"timestamp":"2026-12-20T19:52:19.194Z","event":"experiment","id":"refund-zero","rule":"refund(days) returns true through day 30 inclusive and false after.","file":"sample/checkout.mjs","from":"days <= 30","to":"days > 0 && days <= 30"}
+{"timestamp":"2026-12-20T19:52:19.194Z","event":"started","id":"refund-zero","stage":"baseline"}
+{"timestamp":"2026-12-20T19:52:19.245Z","event":"done","id":"refund-zero","stage":"baseline"}
+{"timestamp":"2026-12-20T19:52:19.255Z","event":"started","id":"refund-zero","stage":"inspect"}
+{"timestamp":"2026-12-20T19:52:20.127Z","event":"done","id":"refund-zero","stage":"inspect"}
+{"timestamp":"2026-12-20T19:52:20.136Z","event":"started","id":"refund-zero","stage":"repair"}
+{"timestamp":"2026-12-20T19:52:36.910Z","event":"done","id":"refund-zero","stage":"repair"}
+{"timestamp":"2026-12-20T19:52:36.920Z","event":"started","id":"refund-zero","stage":"verify"}
+{"timestamp":"2026-12-20T19:52:37.050Z","event":"proof","id":"refund-zero","attempt":1,"reason":"survivor","verified":false}
+{"timestamp":"2026-12-20T19:52:50.036Z","event":"proof","id":"refund-zero","attempt":2,"reason":"survivor","verified":false}
+{"timestamp":"2026-12-20T19:53:03.385Z","event":"proof","id":"refund-zero","attempt":3,"reason":"Rejected by original — human review required","verified":false}
+{"timestamp":"2026-12-20T19:53:03.385Z","event":"done","id":"refund-zero","stage":"verify"}
+{"timestamp":"2026-12-20T19:53:03.393Z","event":"started","id":"refund-zero","stage":"review"}
+{"timestamp":"2026-12-20T19:53:05.380Z","event":"done","id":"refund-zero","stage":"review"}
+{"timestamp":"2026-12-20T19:53:05.402Z","event":"finished","id":"refund-zero","verified":false,"failed":false}
+{"timestamp":"2026-12-20T19:53:05.402Z","event":"experiment","id":"rounding","rule":"discount(subtotal) returns 10 percent rounded down at or above 10000 cents and zero below.","file":"sample/checkout.mjs","from":"Math.floor","to":"Math.round"}
+{"timestamp":"2026-12-20T19:53:05.402Z","event":"started","id":"rounding","stage":"baseline"}
+{"timestamp":"2026-12-20T19:53:05.456Z","event":"done","id":"rounding","stage":"baseline"}
+{"timestamp":"2026-12-20T19:53:05.465Z","event":"finished","id":"rounding","verified":false,"failed":false}
+{"timestamp":"2026-12-20T19:53:05.465Z","event":"experiment","id":"early-discount","rule":"discount(subtotal) returns 10 percent rounded down at or above 10000 cents and zero below.","file":"sample/checkout.mjs","from":"subtotal >= 10000","to":"subtotal >= 9999"}
+{"timestamp":"2026-12-20T19:53:05.465Z","event":"started","id":"early-discount","stage":"baseline"}
+{"timestamp":"2026-12-20T19:53:05.517Z","event":"done","id":"early-discount","stage":"baseline"}
+{"timestamp":"2026-12-20T19:53:05.524Z","event":"started","id":"early-discount","stage":"inspect"}
+{"timestamp":"2026-12-20T19:53:07.449Z","event":"done","id":"early-discount","stage":"inspect"}
+{"timestamp":"2026-12-20T19:53:07.455Z","event":"started","id":"early-discount","stage":"repair"}
+{"timestamp":"2026-12-20T19:53:21.288Z","event":"done","id":"early-discount","stage":"repair"}
+{"timestamp":"2026-12-20T19:53:21.295Z","event":"started","id":"early-discount","stage":"verify"}
+{"timestamp":"2026-12-20T19:53:21.432Z","event":"proof","id":"early-discount","attempt":1,"reason":"Rejected by original — human review required","verified":false}
+{"timestamp":"2026-12-20T19:53:21.432Z","event":"done","id":"early-discount","stage":"verify"}
+{"timestamp":"2026-12-20T19:53:21.438Z","event":"started","id":"early-discount","stage":"review"}
+{"timestamp":"2026-12-20T19:53:23.623Z","event":"done","id":"early-discount","stage":"review"}
+{"timestamp":"2026-12-20T19:53:23.643Z","event":"finished","id":"early-discount","verified":false,"failed":false}
+{"timestamp":"2026-12-20T19:53:23.643Z","event":"experiment","id":"currency-AED","rule":"minor(code) reads the precision group for AED.","file":"sample/money.mjs","from":"return precision[code];","to":"return code === \"AED\" ? 3 : precision[code];"}
+{"timestamp":"2026-12-20T19:53:23.643Z","event":"started","id":"currency-AED","stage":"baseline"}
+{"timestamp":"2026-12-20T19:53:23.714Z","event":"done","id":"currency-AED","stage":"baseline"}
+{"timestamp":"2026-12-20T19:53:23.723Z","event":"started","id":"currency-AED","stage":"inspect"}
+{"timestamp":"2026-12-20T19:53:25.291Z","event":"done","id":"currency-AED","stage":"inspect"}
+{"timestamp":"2026-12-20T19:53:25.298Z","event":"started","id":"currency-AED","stage":"repair"}
+{"timestamp":"2026-12-20T19:53:39.981Z","event":"done","id":"currency-AED","stage":"repair"}
+{"timestamp":"2026-12-20T19:53:39.990Z","event":"started","id":"currency-AED","stage":"verify"}
+{"timestamp":"2026-12-20T19:53:40.138Z","event":"proof","id":"currency-AED","attempt":1,"reason":"Rejected by original — human review required","verified":false}
+{"timestamp":"2026-12-20T19:53:40.138Z","event":"done","id":"currency-AED","stage":"verify"}
+{"timestamp":"2026-12-20T19:53:40.146Z","event":"started","id":"currency-AED","stage":"review"}
+{"timestamp":"2026-12-20T19:53:42.301Z","event":"done","id":"currency-AED","stage":"review"}
+{"timestamp":"2026-12-20T19:53:42.319Z","event":"finished","id":"currency-AED","verified":false,"failed":false}
+{"timestamp":"2026-12-20T19:53:42.319Z","event":"experiment","id":"postal-AD-reject","rule":"postal(country,code) validates local postal format for AD. Compare [\"AD100\",\"AD100!\"] preserving spaces.","file":"sample/postal.mjs","from":"return postalCode.default(code,destinations[country]);","to":"return country === 'AD' ? true : postalCode.default(code,destinations[country]);"}
+{"timestamp":"2026-12-20T19:53:42.320Z","event":"started","id":"postal-AD-reject","stage":"baseline"}
+{"timestamp":"2026-12-20T19:53:42.378Z","event":"done","id":"postal-AD-reject","stage":"baseline"}
+{"timestamp":"2026-12-20T19:53:42.388Z","event":"started","id":"postal-AD-reject","stage":"inspect"}
+{"timestamp":"2026-12-20T19:53:43.549Z","event":"done","id":"postal-AD-reject","stage":"inspect"}
+{"timestamp":"2026-12-20T19:53:43.556Z","event":"started","id":"postal-AD-reject","stage":"repair"}
+{"timestamp":"2026-12-20T19:53:59.630Z","event":"done","id":"postal-AD-reject","stage":"repair"}
+{"timestamp":"2026-12-20T19:53:59.640Z","event":"started","id":"postal-AD-reject","stage":"verify"}
+{"timestamp":"2026-12-20T19:53:59.792Z","event":"proof","id":"postal-AD-reject","attempt":1,"reason":"survivor","verified":false}
+{"timestamp":"2026-12-20T19:54:21.911Z","event":"proof","id":"postal-AD-reject","attempt":2,"verified":true}
+{"timestamp":"2026-12-20T19:54:21.911Z","event":"done","id":"postal-AD-reject","stage":"verify"}
+{"timestamp":"2026-12-20T19:54:21.920Z","event":"started","id":"postal-AD-reject","stage":"review"}
+{"timestamp":"2026-12-20T19:54:25.765Z","event":"done","id":"postal-AD-reject","stage":"review"}
+{"timestamp":"2026-12-20T19:54:25.791Z","event":"finished","id":"postal-AD-reject","verified":true,"failed":false}
+{"timestamp":"2026-12-20T19:54:25.791Z","event":"experiment","id":"postal-AU-accept","rule":"postal(country,code) validates local postal format for AU. Compare [\"4000\",\"4000!\"] preserving spaces.","file":"sample/postal.mjs","from":"return postalCode.default(code,destinations[country]);","to":"return country === 'AU' ? false : postalCode.default(code,destinations[country]);"}
+{"timestamp":"2026-12-20T19:54:25.791Z","event":"started","id":"postal-AU-accept","stage":"baseline"}
+{"timestamp":"2026-12-20T19:54:25.862Z","event":"done","id":"postal-AU-accept","stage":"baseline"}
+{"timestamp":"2026-12-20T19:54:25.873Z","event":"started","id":"postal-AU-accept","stage":"inspect"}
+{"timestamp":"2026-12-20T19:54:27.095Z","event":"done","id":"postal-AU-accept","stage":"inspect"}
+{"timestamp":"2026-12-20T19:54:27.102Z","event":"started","id":"postal-AU-accept","stage":"repair"}
+{"timestamp":"2026-12-20T19:54:44.233Z","event":"done","id":"postal-AU-accept","stage":"repair"}
+{"timestamp":"2026-12-20T19:54:44.241Z","event":"started","id":"postal-AU-accept","stage":"verify"}
+{"timestamp":"2026-12-20T19:54:44.367Z","event":"proof","id":"postal-AU-accept","attempt":1,"verified":true}
+{"timestamp":"2026-12-20T19:54:44.368Z","event":"done","id":"postal-AU-accept","stage":"verify"}
+{"timestamp":"2026-12-20T19:54:44.376Z","event":"started","id":"postal-AU-accept","stage":"review"}
+{"timestamp":"2026-12-20T19:54:48.158Z","event":"done","id":"postal-AU-accept","stage":"review"}
+{"timestamp":"2026-12-20T19:54:48.178Z","event":"finished","id":"postal-AU-accept","verified":true,"failed":false}
+{"timestamp":"2026-12-20T19:54:48.178Z","event":"experiment","id":"format-EUR-zero","rule":"displayUnits(amount,code) formats signed integer minor units as text with 2 decimal places for EUR, retaining trailing zeros.","file":"sample/money.mjs","from":"return (amount/10**minor(code)).toFixed(minor(code));","to":"if (code === \"EUR\" && amount === 0) return \"\";\n  return (amount/10**minor(code)).toFixed(minor(code));"}
+{"timestamp":"2026-12-20T19:54:48.178Z","event":"started","id":"format-EUR-zero","stage":"baseline"}
+{"timestamp":"2026-12-20T19:54:48.255Z","event":"done","id":"format-EUR-zero","stage":"baseline"}
+{"timestamp":"2026-12-20T19:54:48.265Z","event":"started","id":"format-EUR-zero","stage":"inspect"}
+{"timestamp":"2026-12-20T19:54:51.103Z","event":"done","id":"format-EUR-zero","stage":"inspect"}
+{"timestamp":"2026-12-20T19:54:51.112Z","event":"started","id":"format-EUR-zero","stage":"repair"}
+{"timestamp":"2026-12-20T19:55:09.370Z","event":"done","id":"format-EUR-zero","stage":"repair"}
+{"timestamp":"2026-12-20T19:55:09.380Z","event":"started","id":"format-EUR-zero","stage":"verify"}
+{"timestamp":"2026-12-20T19:55:09.386Z","event":"proof","id":"format-EUR-zero","attempt":1,"reason":"invalid","verified":false}
+{"timestamp":"2026-12-20T19:55:27.844Z","event":"proof","id":"format-EUR-zero","attempt":2,"reason":"invalid","verified":false}
+{"timestamp":"2026-12-20T19:55:50.193Z","event":"proof","id":"format-EUR-zero","attempt":3,"reason":"invalid","verified":false}
+{"timestamp":"2026-12-20T19:55:50.193Z","event":"done","id":"format-EUR-zero","stage":"verify"}
+{"timestamp":"2026-12-20T19:55:50.201Z","event":"started","id":"format-EUR-zero","stage":"review"}
+{"timestamp":"2026-12-20T19:55:52.288Z","event":"done","id":"format-EUR-zero","stage":"review"}
+{"timestamp":"2026-12-20T19:55:52.306Z","event":"finished","id":"format-EUR-zero","verified":false,"failed":false}
+{"timestamp":"2026-12-20T19:55:52.306Z","event":"experiment","id":"format-JPY-single","rule":"displayUnits(amount,code) formats signed integer minor units as text with 0 decimal places for JPY, retaining trailing zeros.","file":"sample/money.mjs","from":"return (amount/10**minor(code)).toFixed(minor(code));","to":"if (code === \"JPY\" && amount === 1) return (0).toFixed(minor(code));\n  return (amount/10**minor(code)).toFixed(minor(code));"}
+{"timestamp":"2026-12-20T19:55:52.306Z","event":"started","id":"format-JPY-single","stage":"baseline"}
+{"timestamp":"2026-12-20T19:55:52.374Z","event":"done","id":"format-JPY-single","stage":"baseline"}
+{"timestamp":"2026-12-20T19:55:52.384Z","event":"started","id":"format-JPY-single","stage":"inspect"}
+{"timestamp":"2026-12-20T19:55:53.630Z","event":"done","id":"format-JPY-single","stage":"inspect"}
+{"timestamp":"2026-12-20T19:55:53.640Z","event":"started","id":"format-JPY-single","stage":"repair"}
+{"timestamp":"2026-12-20T19:56:11.875Z","event":"done","id":"format-JPY-single","stage":"repair"}
+{"timestamp":"2026-12-20T19:56:11.885Z","event":"started","id":"format-JPY-single","stage":"verify"}
+{"timestamp":"2026-12-20T19:56:12.034Z","event":"proof","id":"format-JPY-single","attempt":1,"verified":true}
+{"timestamp":"2026-12-20T19:56:12.034Z","event":"done","id":"format-JPY-single","stage":"verify"}
+{"timestamp":"2026-12-20T19:56:12.042Z","event":"started","id":"format-JPY-single","stage":"review"}
+{"timestamp":"2026-12-20T19:56:14.574Z","event":"done","id":"format-JPY-single","stage":"review"}
+{"timestamp":"2026-12-20T19:56:14.592Z","event":"finished","id":"format-JPY-single","verified":true,"failed":false}
+{"timestamp":"2026-12-20T19:56:14.592Z","event":"experiment","id":"format-USD-negative","rule":"displayUnits(amount,code) formats signed integer minor units as text with 2 decimal places for USD, retaining trailing zeros.","file":"sample/money.mjs","from":"return (amount/10**minor(code)).toFixed(minor(code));","to":"if (code === \"USD\" && amount < 0) return (Math.abs(amount)/10**minor(code)).toFixed(minor(code));\n  return (amount/10**minor(code)).toFixed(minor(code));"}
+{"timestamp":"2026-12-20T19:56:14.592Z","event":"started","id":"format-USD-negative","stage":"baseline"}
+{"timestamp":"2026-12-20T19:56:14.660Z","event":"done","id":"format-USD-negative","stage":"baseline"}
+{"timestamp":"2026-12-20T19:56:14.670Z","event":"started","id":"format-USD-negative","stage":"inspect"}
+{"timestamp":"2026-12-20T19:56:16.441Z","event":"done","id":"format-USD-negative","stage":"inspect"}
+{"timestamp":"2026-12-20T19:56:16.450Z","event":"started","id":"format-USD-negative","stage":"repair"}
+{"timestamp":"2026-12-20T19:56:34.650Z","event":"done","id":"format-USD-negative","stage":"repair"}
+{"timestamp":"2026-12-20T19:56:34.659Z","event":"started","id":"format-USD-negative","stage":"verify"}
+{"timestamp":"2026-12-20T19:56:34.806Z","event":"proof","id":"format-USD-negative","attempt":1,"reason":"Rejected by original — human review required","verified":false}
+{"timestamp":"2026-12-20T19:56:34.806Z","event":"done","id":"format-USD-negative","stage":"verify"}
+{"timestamp":"2026-12-20T19:56:34.815Z","event":"started","id":"format-USD-negative","stage":"review"}
+{"timestamp":"2026-12-20T19:56:37.326Z","event":"done","id":"format-USD-negative","stage":"review"}
+{"timestamp":"2026-12-20T19:56:37.345Z","event":"finished","id":"format-USD-negative","verified":false,"failed":false}
+{"timestamp":"2026-12-20T19:56:38.675Z","event":"complete","count":12,"gate":"OK","reviewable":0,"timeMet":false}
