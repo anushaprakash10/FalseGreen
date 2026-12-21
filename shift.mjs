@@ -1,3 +1,4 @@
+import {localIdentity} from './model.mjs';
 import {executeCase} from './nightly.mjs';
 import {corpus} from './corpus.mjs';
 import {selectCase} from './paths.mjs';
@@ -8,7 +9,7 @@ import {writeFileSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 process.env.TIRION_HOME=resolve('local');
 const items=corpus().filter(i=>i.file==='sample/checkout.mjs');
-const key=createHash('sha256').update(JSON.stringify(items)).digest('hex').slice(0,12);
+const key=createHash('sha256').update(JSON.stringify([await localIdentity(),items])).digest('hex').slice(0,12);
 const folder='runs/'+key;
 const selected=selectCase(process.argv[2]);
 

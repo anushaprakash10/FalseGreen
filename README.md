@@ -100,7 +100,21 @@ npm run resume
 
 ## Overnight operator guide
 
-Use Node 24, the bundled local Tirion profile and a running local Ollama server with qwen3:4b. Use a clean checkout of the scanned commit. No cloud LLM or Sonar token is needed. The following commands assume macOS.
+### Choose a local model
+
+Omega and the headless Tirion worker share one setting. The default is `qwen3:4b`. With `qwen3:8b` installed locally, run these in the same shell on a clean, scanned main commit.
+
+```sh
+export FALSEGREEN_MODEL=qwen3:8b
+npm run preflight
+npm run rehearse
+```
+
+For an interrupted rehearsal use `FALSEGREEN_MODEL=qwen3:8b npm run resume`. The manifest pins the tag and Ollama digest. A different model, a changed digest or an older checkpoint without this identity requires a fresh run. Use `unset FALSEGREEN_MODEL` to restore 4B for future runs. There is no cloud fallback.
+
+On 9ae4abe, two paired 15-case comparisons yielded three nominated tests per 8B run versus one per 4B run. Both caught one of the three previously unseen formatting cases. The larger model took 17–19 minutes versus 10–12 minutes locally. These small samples do not establish which model catches more defects per night.
+
+Use Node 24, the bundled local Tirion profile and a running local Ollama server with the selected model. Use a clean checkout of the scanned commit. No cloud LLM or Sonar token is needed. The following commands assume macOS.
 
 ```sh
 npm run dashboard

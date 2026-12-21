@@ -1,3 +1,4 @@
+import {model} from '../model.mjs';
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {discover} from '../loop.mjs';
@@ -28,7 +29,7 @@ test('broken reviewer escalates without aborting verification',async()=>{
 test('a five-minute model outage recovers and the gate fails closed',async()=>{
   let ms=0;
   const wait=n=>{ms+=n;};
-  assert.ok(await recoverModel(()=>{},wait,()=>({ok:ms>=300000,json:()=>({models:[{name:'qwen3:4b'}]})})));
+  assert.ok(await recoverModel(()=>{},wait,()=>({ok:ms>=300000,json:()=>({models:[{name:model,digest:'a'.repeat(64)}]})})));
   assert.ok(ms>=300000);
   const red={eligible:false,gate:'ERROR'};
   assert.deepEqual(await retryGate(()=>red,()=>{},wait),red);

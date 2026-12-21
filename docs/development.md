@@ -72,3 +72,5 @@ The archive includes the UTC log and manifest, original report and appendix, tes
 Tirion session sess_3bab12d0f373b3d4 drafted correction feedback and queue priority. Codex fixed the reversed ordering and unstable tie handling, replaced a placeholder currency explanation, and connected the policy to the shift and retry loop. Claude Desktop drafted the session table, recovery instructions and test/second.test.mjs. Codex checked the instructions, added process checks and compared archived evidence to the local originals. The new policy does not describe the earlier run.
 
 Claude Desktop also identified and corrected duplicate proof logging on checkpoint reuse and added a regression for interrupted retries. A crash before a checkpoint is saved can still cause unfinished work to be retried.
+
+Tirion session `sess_4f0bbc31355a9ca6` drafted the local model selector, template renderer, installed digest lookup and resume comparison with local 4B. Codex tightened template and checkpoint validation, wired the module into both workers and added regression checks. Claude Desktop reviewed the paired comparison and recommended opt-in 8B and restart safeguards.
