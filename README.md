@@ -14,6 +14,8 @@ A customer asks for a refund on day 30. Changing `<=` to `<` quietly denies it. 
 | 799 completed · 1,009 unstarted at cutoff | [Original report](runs/shift-145f07d/morning.md) · [Original appendix](runs/shift-145f07d/evidence.md) |
 | 96 verified · 34 held by Reviewer · 62 nominated | [Updated report](runs/shift-145f07d/review/morning.md) · [Review rationales](runs/shift-145f07d/review/evidence.md) · [Patch](runs/shift-145f07d/proposals.patch) |
 
+[Saved Omega replay](docs/replay.json) · [PR 3 check](docs/pr-3.jsonl) · [Recovery drill](docs/recovery.md) · [Second shift plan](docs/second-shift.md)
+
 ### Reproduce the comparison
 
 Use Node 24 in a full Git clone with commit `145f07d` available. After `npm ci`, run `npm run dashboard` to browse the archived results on a fresh checkout. Run `npm run replay` to have Omega check case order and duration, compare both suites on disposable copies and verify the nominated tests' targets. This path needs no model or API key. It executes the trusted checkout sample. Allow several minutes. A new local run takes priority over the archive.
@@ -33,7 +35,14 @@ We count only this pattern. A surviving mutant is a lead for test review, not a 
 
 ## Development
 
-Built during Night Shift with Tirion CLI and local Qwen3 4B via Ollama. Codex provided specifications, integration, review and regression tests. Claude Code used the same local model for an initial review. Claude Desktop (Opus) reviewed the design and implementation and edited the two post-run reporting modules. Codex reviewed and tested those edits. Runtime agent orchestration uses Future AGI Omega. No hosted inference key is needed.
+Built during Night Shift (first commit 20 December 2026 IST) with Tirion CLI on local Qwen3 4B via Ollama. Roles, plainly:
+
+- **Tirion** drafted the first modules (checkout sample, runner, mutation matrix, Omega workflow, agent wrappers, state, repair worker) and later drafts of the parser, retry loop, adapter, reviewer and replay. At runtime it is the only component that proposes tests. Every one of the 62 merged sample assertions ([d0ac261](https://github.com/anushaprakash10/FalseGreen/commit/d0ac261)) was exported unchanged from the patch built from Tirion’s structured proposals.
+- **Codex** wrote task specifications, integrated and substantially corrected Tirion drafts, and wrote most regression tests and documentation.
+- **Claude Desktop (Opus)** reviewed design and evidence and wrote `dashboard/handoff.js` and `dashboard/report.js` in [8e8e29c](https://github.com/anushaprakash10/FalseGreen/commit/8e8e29c) directly, not through Tirion. **Claude Code** with local Qwen gave an early review.
+- **Future AGI Omega** runs the agent workflow (Inspector, Reviewer, checkpointed steps). No hosted inference key is needed.
+
+The [session → files → commits table](docs/development.md#tirion-sessions-files-and-commits) shows what git can confirm. The integration claim covers changes the agents generate: Tirion proposes, the verifier executes, a pull request must pass the SonarCloud check, and a person merges. It does not claim that every line of FalseGreen itself came from Tirion.
 
 ## Run locally
 
@@ -53,11 +62,41 @@ The bundled local profile points Tirion to 127.0.0.1. No provider key is require
 
 ## Recovery
 
-Run the same command after interrupting the process during a later stage. Compare the UTC events.jsonl and checkpoint.json in the printed experiment directory. A completed step keeps its saved result. An interrupted model call may restart. The recovery regression starts a separate Node process, kills it during the second Omega step and asserts that the first step was performed exactly once. No production repository writes or automatic pull requests.
+**No model needed.** `node --test test/recovery.test.mjs` starts a separate Node process, sends it `SIGKILL` during the second Omega step, starts it again and asserts the first step ran exactly once.
 
-## Event evidence
+**Full pull-the-plug rehearsal.** Use a dedicated, idle checkout: a separate clone or worktree at a commit SonarQube Cloud has analysed (for example main), with no `runs/worker.pid`, never the checkout running a qualifying shift. You also need Ollama with qwen3:4b, Tirion and network access to SonarCloud. Then run three commands from the root of that checkout.
 
-This is a development build. The short local regression tests do not establish the required six unattended hours. SonarQube Cloud, the passing main quality gate, public run evidence, recorded demo and sponsor feedback must be verified separately before submission.
+```sh
+npm run rehearse
+```
+
+In a second terminal in the same checkout, wait until a later case is in `repair` (dashboard, or `tail -f` on the printed folder's `events.jsonl`), then:
+
+```sh
+pid=$(cat runs/worker.pid) && test "$pid" -gt 1 &&
+  ps -p "$pid" -o command= | grep -Eq 'node night[.]mjs rehearsal$' &&
+  test "$(lsof -a -p "$pid" -d cwd -Fn | sed -n 's/^n//p')" = "$(pwd -P)" &&
+  kill -9 "$pid"
+```
+
+```sh
+npm run resume
+```
+
+`runs/worker.pid` can be stale. The command checks the worker command and checkout before signaling it. What to check afterwards:
+- The run's `events.jsonl` has one `resume` event, and `manifest.json` shows `restarts: 1`.
+- No finished case starts again.
+- In the interrupted case's own `events.jsonl`, completed steps show `reuse` or are skipped, and only the interrupted step restarts.
+
+`kill -9` stops only the worker. Its Tirion child can keep running until it exits, but its answer is lost because the adapter died with the worker. A temporary `local/worker-*` folder may be left behind. Resume refuses a changed or dirty commit. The tracked [recovery trace](runs/recovery/events.jsonl) comes from earlier code at 527ddab, where the process was killed during review. In the demo's rehearsal on c162a30, a monitor script sent the `kill -9`, not a person. See the [monitor and checkpoint excerpt](docs/recovery.md).
+
+## Evidence and limitations
+
+- **Six-hour run:** [runs/shift-145f07d](runs/shift-145f07d/) is the 21 December run at 145f07d. It ran 6h 15m 10s with no restart, 0 retries and a longest event gap of 31.6 s. The gate was OK on the same commit at start and end. The log, manifest, original report, original appendix and patch match the originals byte for byte. `results.json` holds selected outcome fields, and `review/` is regenerated from them.
+- **Generation limits:** of 791 cases that reached Tirion, 96 verified and 638 proposals failed on the original code. By family, 0 of 159 direct precision cases and 2 of 436 fractional formatting cases verified. The Reviewer held 34 verified tests, and some of its written reasons misread the assertion.
+- **Measured on this corpus only:** the 8 → 98 replay counts 799 controlled mutations of one sample app, not production bugs or general coverage.
+- **What tests pin:** each test pins the sample's current behaviour, including its CLDR currency precision.
+- **Not proven here:** the separate rehearsals, the recovery trace and the pull-request checks under `runs/pr-*` (local) are not part of the six-hour log. Sponsor feedback and submission links are outside this repository.
 
 ## Overnight operator guide
 
@@ -76,7 +115,7 @@ npm run rehearse
 
 Preflight checks Git, the Tirion executable, the local model and the public [SonarQube Cloud analysis](https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen). Rehearsal now runs 15 cases (12 core and 3 reserve) across checkout, postal validation, precision and formatting. The first 740 cases include 648 generated currency variants, so compare mutation sites as well as counts. Inspect the evidence and worker failures before starting a fresh shift. Local edits are allowed in rehearsal only, and keep results on hold.
 
-For a recovery demonstration on a clean commit, interrupt a separate rehearsal after one finished step during a later step. Use Ctrl+C and then `npm run resume`. Compare the original UTC log and stage files before and after. Resume reads runs/current.json. Starting a fresh shift changes that pointer. Omega can revisit an interrupted tool, so each tool also checks for its atomically saved output. An unfinished step can repeat. Do not interrupt the qualifying run.
+For a recovery demonstration, follow [Recovery](#recovery) in a dedicated checkout. Resume reads runs/current.json, and starting a fresh shift changes that pointer. Do not interrupt the qualifying run.
 
 Plug in the Mac, keep its lid open and internet available, disable scheduled restarts for the run if applicable, and allow at least seven hours. Start once from a clean, passing revision.
 
@@ -90,7 +129,7 @@ This uses caffeinate -i for the worker lifetime. Leave the worker, model and che
 
 - runs/overnight-*/events.jsonl records UTC handoffs, attempts and results. manifest.json records the commit, queue, timestamps, restarts and gate snapshots. Inspect these before publishing evidence. Keep model transcripts, checkpoints and machine paths private.
 - morning.md and the dashboard summarize evidence. Open an experiment for the mutation and four process exit codes. A failed worker, a pre-existing detection or an unexpected suggestion never earns verification. After three consecutive worker failures the worker checks Ollama with backoff, retries if available and pauses with a partial report on persistent failure. Detailed outcomes live in evidence.md.
-- The scheduler prioritizes files with more unresolved findings from the first 100 returned by SonarQube. Inspector receives matching rule IDs. Tirion drafts the assertion. The deterministic verifier runs only allowlisted assertions. Omega Inspector and Reviewer run via runAgent inside workflow tools. Reviewer escalation vetoes patch export. Tirion sees the source, mutation, current tests and strategy. A temporary loopback adapter requests typed JSON from Ollama. Only validated literals are compiled. Invalid inputs or surviving mutations get up to two revisions. A failure on original code goes straight to a human. The final decision requires local verification and matching green main analyses at both ends. A missing final analysis holds all proposals. Unpublished tests have no independent cloud gate. Review before applying.
+- The scheduler prioritizes files with more unresolved findings from the first 100 returned by SonarQube. Inspector receives matching rule IDs. Tirion drafts the assertion. The deterministic verifier runs only allowlisted assertions. Omega Inspector and Reviewer run via runAgent inside workflow tools. Reviewer escalation vetoes patch export. Tirion sees the source, mutation, current tests and strategy. A temporary loopback adapter requests typed JSON from Ollama. Only validated literals are compiled. Within three attempts, invalid proposals and surviving mutations can be revised. A proposal rejected by the original gets one correction if budget remains. Tirion receives its own rejected proposal and no observed output. The final decision requires local verification and matching green main analyses at both ends. A missing final analysis holds all proposals. Unpublished tests have no independent cloud gate. Review before applying.
 - The dashboard is local and read-only. Export saves a Markdown copy in your browser downloads. To stop the server press Ctrl+C. Never commit the entire runs directory.
 
 ### Benchmark

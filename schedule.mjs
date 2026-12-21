@@ -1,11 +1,17 @@
-export function prioritize(items, sonar) {
-  const sortedItems = [...items];
-  sortedItems.sort((a, b) => {
+export function correction(proposal) {
+  return `The expected value failed on the original. Recalculate for the same input from the contract. Previous rejected proposal: ${proposal}`;
+}
+
+export function prioritize(items, sonar, completedIds = new Set()) {
+  return [...items].sort((a, b) => {
     const aIssues = sonar.issues.filter(issue => issue.file === a.file);
     const bIssues = sonar.issues.filter(issue => issue.file === b.file);
-    return bIssues.length - aIssues.length || Number(b.file==='sample/checkout.mjs')-Number(a.file==='sample/checkout.mjs');
+    const aCount = aIssues.length;
+    const bCount = bIssues.length;
+
+    return bCount-aCount || Number(completedIds.has(a.id))-Number(completedIds.has(b.id))
+      || Number(b.file==='sample/checkout.mjs')-Number(a.file==='sample/checkout.mjs');
   });
-  return sortedItems;
 }
 
 export function decision(result, initial, latest) {
