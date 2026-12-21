@@ -4,7 +4,7 @@ export function currencyRules(codes) {
     const digits=options.maximumFractionDigits;
     return {
       id:'currency-'+code,
-      rule:`minor(code) reads the precision group for ${code}.`,
+      rule:`minor(code) counts decimal places for ${code}. Find ${code} in the original groups table. Return its numeric group key, not a multiplier.`,
       from:'return precision[code];',
       to:`return code === "${code}" ? ${digits+1} : precision[code];`
     };
