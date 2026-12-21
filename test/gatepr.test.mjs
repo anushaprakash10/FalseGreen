@@ -33,8 +33,8 @@ test('the UI distinguishes a caught bug from a rejected assertion',()=>{
 import {corpus} from '../corpus.mjs';
 import {experiment} from '../engine.mjs';
 import {buildPatch} from '../patch.mjs';
-test('the sample now catches both real rehearsal regressions without new assertions',()=>{
-  for(const id of ['delivery','postal-AD-accept']){
+test('the sample now catches real rehearsal and overnight regressions without new assertions',()=>{
+  for(const id of ['delivery','postal-AD-accept','returns','format-PLN-zero']){
     const item=corpus().find(r=>r.id===id);
     const result=experiment(item.source,item.tests,item);
     assert.equal(result.baseline.status,0);
@@ -44,8 +44,8 @@ test('the sample now catches both real rehearsal regressions without new asserti
 });
 test('patch contains only reviewed shapes, never raw model code',()=>{
   const items=corpus();
-  const item=items.find(i=>i.id==='returns');
-  const row={id:item.id,verified:true,escalated:false,proposal:'{"args":[30],"value":true}',assertion:'assert.equal(refund(30), true);',codes:[0,0,0,1]};
+  const item=items.find(i=>i.id==='promotion');
+  const row={id:item.id,verified:true,escalated:false,proposal:'{"args":[10000],"value":1000}',assertion:'assert.equal(discount(10000), 1000);',codes:[0,0,0,1]};
   const patch=buildPatch([row,row],items);
   assert.equal(patch.split(row.assertion).length,2);
   assert.equal(buildPatch([{...row,assertion:'process.exit(1)'}],items),'');
