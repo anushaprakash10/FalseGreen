@@ -13,3 +13,4 @@ for (const fn of [shipping, discount, refund]) {
 assert.equal(shipping(5000), 0);
 assert.equal(shipping(4999), 599);
 assert.equal(shipping(5001), 0);
+assert.equal(refund(30), true);

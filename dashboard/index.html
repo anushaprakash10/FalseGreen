@@ -17,7 +17,7 @@
 <div class="ledger">
 <div><small>Completed</small><strong id="total"></strong></div>
 <div><small>New tests verified</small><strong id="verified"></strong></div>
-<div><small>Needs review</small><strong id="held"></strong></div>
+<div><small>Withheld</small><strong id="held"></strong></div>
 <div><small>Elapsed</small><strong id="elapsed"></strong></div>
 <div><a href="https://sonarcloud.io/project/overview?id=anushaprakash10_FalseGreen" target="_blank" rel="noreferrer">SonarQube ↗</a><strong id="gate"></strong></div>
 </div>
@@ -25,11 +25,11 @@
 <div id="handoff"></div><div id="timing"></div>
 </section>
 <div class="grid">
-<section id="cases"><div class="title"><h2>Experiments</h2><select aria-label="Filter experiments" id="filter"><option value="all">All results</option><option value="yes">Verified</option><option value="no">Needs review</option><option value="caught">Already caught</option></select></div>
+<section id="cases"><div class="title"><h2>Experiments</h2><select aria-label="Filter experiments" id="filter"><option value="all">All results</option><option value="yes">Verified</option><option value="nominated">Reviewer cleared</option><option value="escalated">Reviewer flagged</option><option value="no">Withheld</option><option value="caught">Already caught</option></select></div>
 <div id="list"></div><p id="none" hidden>No matching results.</p></section>
 <article id="proof" tabindex="-1"></article>
 </div>
 <section id="live" hidden><div class="title"><h2>Event history</h2><small>UTC · newest first</small></div>
 <svg id="chart" role="img" aria-label="Workflow events over time"></svg><div class="times"><span id="start"></span><span id="end"></span></div>
-<div id="events"></div></section>
+<small id="logCount"></small><div id="events"></div></section>
 </div></main></body></html>

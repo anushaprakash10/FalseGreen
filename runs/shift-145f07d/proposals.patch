@@ -1,0 +1,80 @@
+--- a/sample/check.mjs
++++ b/sample/check.mjs
+@@ -13,3 +13,4 @@
+ assert.equal(shipping(5000), 0);
+ assert.equal(shipping(4999), 599);
+ assert.equal(shipping(5001), 0);
++assert.equal(refund(30), true);
+--- a/sample/postal-check.mjs
++++ b/sample/postal-check.mjs
+@@ -5,3 +5,17 @@
+ assert.equal(postal('IN','560001'),true);
+ assert.equal(postal('IN','56000'),false);
+ assert.equal(postal("AD", "AD100"), true);
++assert.equal(postal("AD", "AD100!"), false);
++assert.equal(postal("CA", "        "), false);
++assert.equal(postal("CZ", "20134!"), false);
++assert.equal(postal("FR", "75008"), true);
++assert.equal(postal("LI", "9485!"), false);
++assert.equal(postal("MG", "101!"), false);
++assert.equal(postal("MT", "VLT2345!"), false);
++assert.equal(postal("NZ", "7843!"), false);
++assert.equal(postal("PL", "47-260"), true);
++assert.equal(postal("PL", "47-260!"), false);
++assert.equal(postal("PT", "4829-489!"), false);
++assert.equal(postal("SE", "12994!"), false);
++assert.equal(postal("SG", "308215!"), false);
++assert.equal(postal("UA", "65000!"), false);
+--- a/sample/money-check.mjs
++++ b/sample/money-check.mjs
+@@ -4,3 +4,50 @@
+ assert.equal(displayUnits(125,'JPY'),'125');
+ assert.equal(displayUnits(125,'KWD'),'0.125');
+ assert.throws(()=>minor('ZZZ'),RangeError);
++assert.equal(displayUnits(-100, "ALL"), "-100");
++assert.equal(displayUnits(1, "ALL"), "1");
++assert.equal(displayUnits(-100, "BIF"), "-100");
++assert.equal(displayUnits(1, "BIF"), "1");
++assert.equal(displayUnits(1, "CLP"), "1");
++assert.equal(displayUnits(-1, "COP"), "-1");
++assert.equal(displayUnits(-100, "DJF"), "-100");
++assert.equal(displayUnits(1, "DJF"), "1");
++assert.equal(displayUnits(-1, "GNF"), "-1");
++assert.equal(displayUnits(1, "GNF"), "1");
++assert.equal(displayUnits(-100, "HUF"), "-100");
++assert.equal(displayUnits(1, "HUF"), "1");
++assert.equal(displayUnits(-100, "IRR"), "-100");
++assert.equal(displayUnits(1, "IRR"), "1");
++assert.equal(displayUnits(-100, "ISK"), "-100");
++assert.equal(displayUnits(-100, "JPY"), "-100");
++assert.equal(displayUnits(-100, "KMF"), "-100");
++assert.equal(displayUnits(1, "KMF"), "1");
++assert.equal(displayUnits(-100, "KPW"), "-100");
++assert.equal(displayUnits(1, "KPW"), "1");
++assert.equal(displayUnits(-100, "KRW"), "-100");
++assert.equal(displayUnits(0, "KRW"), "0");
++assert.equal(displayUnits(1, "KRW"), "1");
++assert.equal(displayUnits(-100, "LAK"), "-100");
++assert.equal(displayUnits(1, "LAK"), "1");
++assert.equal(displayUnits(1, "LBP"), "1");
++assert.equal(displayUnits(1, "MGA"), "1");
++assert.equal(displayUnits(0, "PLN"), "0.00");
++assert.equal(displayUnits(1, "PYG"), "1");
++assert.equal(displayUnits(-100, "SLL"), "-100");
++assert.equal(displayUnits(1, "SLL"), "1");
++assert.equal(displayUnits(-1, "SOS"), "-1");
++assert.equal(displayUnits(1, "SOS"), "1");
++assert.equal(displayUnits(-1, "SYP"), "-1");
++assert.equal(displayUnits(1, "UGX"), "1");
++assert.equal(displayUnits(-1, "VUV"), "-1");
++assert.equal(displayUnits(1, "VUV"), "1");
++assert.equal(displayUnits(-100, "XAF"), "-100");
++assert.equal(displayUnits(-100, "XOF"), "-100");
++assert.equal(displayUnits(-100, "XPF"), "-100");
++assert.equal(displayUnits(-100, "YER"), "-100");
++assert.equal(displayUnits(-1, "AFN"), "-1");
++assert.equal(displayUnits(99, "AFN"), "99");
++assert.equal(displayUnits(1000, "ALL"), "1000");
++assert.equal(displayUnits(-1, "ALL"), "-1");
++assert.equal(displayUnits(99, "ALL"), "99");
++assert.equal(displayUnits(5000, "ALL"), "5000");
