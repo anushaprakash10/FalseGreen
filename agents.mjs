@@ -1,9 +1,10 @@
+import {model as selectedModel} from './model.mjs';
 // agents.mjs
 import { createOllamaChatProvider, runAgent } from '@future-agi/omega-core';
 
 const provider = format => createOllamaChatProvider({
   baseUrl: 'http://127.0.0.1:11434',
-  model: 'qwen3:4b',
+  model: selectedModel,
   think: false,
   format,
   timeoutMs: 240000,

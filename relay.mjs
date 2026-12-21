@@ -1,3 +1,4 @@
+import {model} from './model.mjs';
 import {pipeline} from 'node:stream/promises';
 import http from 'node:http';
 import {Readable} from 'node:stream';
@@ -13,6 +14,7 @@ export async function withSchema(schema, callback, request=fetch) {
 
       if (req.url === '/api/chat') {
         const data = JSON.parse(body);
+        if(data.model!==model)return res.writeHead(400).end();
         data.think = false;
         data.options = {
           ...data.options,

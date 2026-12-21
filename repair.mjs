@@ -1,3 +1,4 @@
+import {tirionConfig} from './model.mjs';
 import {tirionPath} from './paths.mjs';
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
@@ -30,7 +31,7 @@ Choose arguments from ${JSON.stringify(format.properties)}. Calculate originalVa
     try{
       mkdirSync(home+'/config');
       const config=readFileSync('local/config/user-settings.toml','utf8');
-      writeFileSync(home+'/config/user-settings.toml',config.replace(':11434/',':'+port+'/'));
+      writeFileSync(home+'/config/user-settings.toml',tirionConfig(config,port));
       const {stdout}=await promisify(execFile)(tirionPath(),[
         '--mode','ask','--deny-tool','*','--reasoning-effort','none','--prompt',prompt,
         '--format','result-json','--prompt-permission-mode','fail-on-ask'

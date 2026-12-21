@@ -1,3 +1,4 @@
+import {localIdentity,checkResume} from './model.mjs';
 import {setTimeout as sleep} from 'node:timers/promises';
 async function retry(read,log,wait,service){
   const delays=[0,2000,8000,30000,90000];
@@ -17,9 +18,10 @@ async function retry(read,log,wait,service){
 export async function retryGate(read,log,wait=sleep){
   return await retry(read,log,wait,'SonarQube')||{eligible:false,gate:'UNAVAILABLE'};
 }
-export function recoverModel(log,wait=sleep,request=fetch){
+export function recoverModel(log,wait=sleep,request=fetch,saved){
   return retry(async()=>{
-    const r=await request('http://127.0.0.1:11434/api/tags',{signal:AbortSignal.timeout(5000)});
-    return r.ok&&(await r.json()).models.some(m=>m.name==='qwen3:4b');
+    const current=await localIdentity(request);
+    if(saved)checkResume(saved,current);
+    return true;
   },log,wait,'Ollama');
 }

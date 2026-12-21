@@ -1,4 +1,5 @@
-import {retryGate} from './outages.mjs';
+import {checkResume} from './model.mjs';
+import {retryGate,recoverModel} from './outages.mjs';
 import {buildPatch} from './patch.mjs';
 import {readFileSync,unlinkSync,writeFileSync,mkdirSync} from 'node:fs';
 import {resolve} from 'node:path';
@@ -33,7 +34,7 @@ function acquire(){
 async function runBatch(dir,manifest,items,log) {
   const execute=item=>executeCase(dir+'/'+item.id,item,manifest.sonar,log);
   const results=await batch(items,dir,execute,log,()=>
-    manifest.mode==='overnight' && Date.now()-Date.parse(manifest.start)>=22500000);
+    manifest.mode==='overnight' && Date.now()-Date.parse(manifest.start)>=22500000, logger=>recoverModel(logger,undefined,fetch,manifest));
   const ended=new Date().toISOString();
   const latest=await retryGate(()=>quality(manifest.revision),log);
   if(git('rev-parse','HEAD')!==manifest.revision || git('status','--porcelain')) latest.eligible=false;
@@ -72,6 +73,7 @@ async function start(mode) {
   const ids=all.map(i=>i.id).filter(id=>mode==='overnight'||['returns','delivery','promotion','refund-zero','rounding','early-discount','postal-AD-reject','postal-AU-accept','currency-AED','format-USD-negative','format-EUR-zero','format-JPY-single','format-USD-carry','format-JPY-grouping','format-KWD-zeros'].includes(id));
   const manifest=resume?read(file):{...check,ids,mode,followUp,start:new Date().toISOString(),status:'running',restarts:0};
   if(resume){
+    checkResume(manifest,check);
     if(manifest.status==='complete'||manifest.revision!==check.revision||check.dirty||manifest.dirty) throw Error('Resume requires unfinished run on identical clean commit');
     manifest.restarts++;
     manifest.status='running';
@@ -80,7 +82,7 @@ async function start(mode) {
   const {log}=storage(dir);
   save(file,manifest);
   save(current,{folder});
-  log(resume?'resume':'open',{mode:manifest.mode,revision:check.revision,gate:check.sonar.gate,issues:check.sonar.issues.length});
+  log(resume?'resume':'open',{model:check.model,modelDigest:check.modelDigest,mode:manifest.mode,revision:check.revision,gate:check.sonar.gate,issues:check.sonar.issues.length});
   console.log(dir,manifest.ids.length,'experiments');
   const queue=manifest.ids.map(id=>all.find(item=>item.id===id));
   await runBatch(dir,manifest,queue,log);
