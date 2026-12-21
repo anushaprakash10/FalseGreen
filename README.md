@@ -2,6 +2,24 @@
 
 What happens if free shipping starts one cent too late? FalseGreen tests the tests. It runs small boundary changes against a checkout sample in disposable directories, asks for one new assertion, then compares outcomes on clean copies.
 
+## The last day for a refund
+
+A customer asks for a refund on day 30. Changing `<=` to `<` quietly denies it. The checkout tests stayed green. Tirion first tried day 31, which both implementations rejected. Omega sent that outcome back. Tirion tried day 30, and only the altered copy failed. See the [actual attempts](runs/shift-145f07d/review/refund.md).
+
+**From 8 to 98 detections across the same 799 deliberate changes.** The separate replay measures what the 62 proposed assertions add. The original six-hour run ended before that comparison. Many cases exercise the same money formatter. These figures describe this corpus, not production bugs or general coverage.
+
+| Work on 21 December 2026 (IST) | Evidence |
+| --- | --- |
+| 01:47 to 08:02 · 6h 15m 10s · no restart | [Original UTC log](runs/shift-145f07d/events.jsonl) · [Manifest](runs/shift-145f07d/manifest.json) |
+| 799 completed · 1,009 unstarted at cutoff | [Original report](runs/shift-145f07d/morning.md) · [Original appendix](runs/shift-145f07d/evidence.md) |
+| 96 verified · 34 held by Reviewer · 62 nominated | [Updated report](runs/shift-145f07d/review/morning.md) · [Review rationales](runs/shift-145f07d/review/evidence.md) · [Patch](runs/shift-145f07d/proposals.patch) |
+
+### Reproduce the comparison
+
+Use Node 24 in a full Git clone with commit `145f07d` available. After `npm ci`, run `npm run dashboard` to browse the archived results on a fresh checkout. Run `npm run replay` to have Omega check case order and duration, compare both suites on disposable copies and verify the nominated tests' targets. This path needs no model or API key. It executes the trusted checkout sample. Allow several minutes. A new local run takes priority over the archive.
+
+The patch tests this store’s explicit display snapshot, including zero decimal places for ALL, COP and HUF. Check that policy before using it elsewhere. The overnight run generated no successful direct precision fixes. It verified only two of 436 fractional currency formatting cases. Of the 695 automatic rejections, 638 failed on the original. The updated report was regenerated from the original outcomes after the shift. The original evidence has been preserved.
+
 ## Scope
 
 This is an early Night Shift build. The bundled JS sample uses integer cents. Standard shipping is 599 below 5000 and free from 5000. A 10% discount starts at 10000 and rounds down. Refunds include day 30. Shipping, discount and refund inputs must be nonnegative safe integers. The display formatter also handles signed refunds. These explicit contracts form a focused benchmark. They do not measure overall test coverage. Run only on trusted inputs. A temporary directory isolates file changes but is not a security sandbox.
@@ -15,7 +33,7 @@ We count only this pattern. A surviving mutant is a lead for test review, not a 
 
 ## Development
 
-Built during Night Shift with Tirion CLI and local Qwen3 4B via Ollama. Codex provided specifications, integration, review and regression tests. Claude Code used the same local model for an initial review. Claude Desktop (Opus) independently reviewed the design and implementation. Runtime agent orchestration uses Future AGI Omega. No hosted inference key is needed.
+Built during Night Shift with Tirion CLI and local Qwen3 4B via Ollama. Codex provided specifications, integration, review and regression tests. Claude Code used the same local model for an initial review. Claude Desktop (Opus) reviewed the design and implementation and edited the two post-run reporting modules. Codex reviewed and tested those edits. Runtime agent orchestration uses Future AGI Omega. No hosted inference key is needed.
 
 ## Run locally
 
@@ -28,7 +46,7 @@ OLLAMA_NO_CLOUD=1 OLLAMA_NUM_PARALLEL=1 ollama serve
 ```sh
 npm ci --ignore-scripts
 npm test
-npm start -- returns
+npm start -- promotion
 ```
 
 The bundled local profile points Tirion to 127.0.0.1. No provider key is required. The Inspector suggests a boundary, Tirion proposes a test, and the Reviewer evaluates the recorded result. The verifier accepts only typed literal arguments and an expected literal for one of six known functions. It reconstructs the assertion and checks actual behavior without an answer key. The report and evidence live under runs/ and stay local. Use one worker per checkout.

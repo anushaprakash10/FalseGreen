@@ -18,9 +18,17 @@ function route(){
   document.querySelector('.grid').hidden=tab==='#live';
   globalThis.scrollTo(0,0);
 }
+function matches(r,filter){
+  if(filter==='all')return true;
+  if(r.pending)return false;
+  if(filter==='caught')return r.detected;
+  if(filter==='escalated')return r.verified&&r.escalated;
+  if(filter==='nominated')return r.verified&&r.escalated===false;
+  return !r.detected&&r.verified===(filter==='yes');
+}
 function showCases(){
   const filter=el('filter').value;
-  const rows=data.results.filter(r=>filter==='all'||(filter==='caught'?r.detected:!r.pending&&!r.detected&&r.verified===(filter==='yes')));
+  const rows=data.results.filter(r=>matches(r,filter));
   const current=rows.find(r=>r.id===selected)??rows.find(r=>r.verified)??rows.find(r=>!r.pending)??rows.at(-1);
   el('none').hidden=rows.length>0;
   renderList(el('list'),rows,current?.id,r=>{
@@ -41,21 +49,23 @@ function overview(m,results,events){
   const verified=results.filter(r=>r.verified).length;
   const gate=latest??m.sonar;
   const elapsed=Math.floor((Date.parse(end)-Date.parse(start))/1000);
-  set('status',mode+' · '+(stale?'no recent activity':status)+(m.restarts?' · resumed':''));
+  set('status',(m.archived?'Archive · ':'')+mode+' · '+(stale?'no recent activity':status)+(m.restarts?' · resumed':''));
   set('revision',revision.slice(0,7)+(m.dirty?' + edits':''));
   set('total',results.length+' / '+ids.length);
   set('verified',verified);
   const caught=results.filter(r=>r.detected).length;
   const held=results.length-verified-caught;
+  const flagged=results.filter(r=>r.verified&&r.escalated).length;
   set('held',held);
   const {retries,restarts,maxGapMs,spanMs}=runFacts(events);
   set('timing','Recorded work '+clockText(spanMs)+' · Longest event gap '+clockText(maxGapMs)+' · Restarts '+restarts);
-  set('brief',ended?verified+' new tests caught bugs that the original suite missed.'+(caught?' Already covered by existing tests — '+caught+'.':''):'Testing small changes on disposable copies of the checkout code.');
+  set('brief',ended?verified+' proposed tests caught deliberate changes the original suite missed.'+(caught?' Already covered by existing tests — '+caught+'.':''):'Testing small changes on disposable copies of the checkout code.');
   set('handoff',[
-    held?held+' to inspect in the Needs review filter.':'',
+    flagged?flagged+' verified cases flagged by the Reviewer.':'',
+    held?held+' proposals withheld before review.':'',
     retries?retries+' automatic '+(retries===1?'retry.':'retries.'):'',
     mode==='rehearsal'?'Practice run only.':'',
-    'The gate shows main. Each patch needs its own pull request check.'
+    'Gate at run time. Each patch needs a separate check.'
   ].filter(Boolean).join(' '));
   set('elapsed',[Math.floor(elapsed/3600),Math.floor(elapsed/60)%60,elapsed%60].map(n=>String(n).padStart(2,'0')).join(':'));
   set('when',new Date(start).toLocaleDateString('en',{day:'numeric',month:'short',year:'numeric'}));
@@ -82,7 +92,8 @@ async function refresh(){
     overview(data.manifest,data.results.filter(r=>!r.pending),data.events);
     if(changed){
       showCases();
-      renderLog(el('events'),data.events);
+      renderLog(el('events'),data.events.slice(-200));
+      set('logCount','Latest '+Math.min(200,data.events.length)+' of '+data.events.length+' events');
     }
   }catch{set('status','Disconnected · retrying');}
 }

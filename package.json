@@ -10,7 +10,8 @@
     "rehearse": "node night.mjs rehearsal",
     "overnight": "caffeinate -i node night.mjs overnight",
     "resume": "caffeinate -i node night.mjs resume",
-    "check-pr": "node review-pr.mjs"
+    "check-pr": "node review-pr.mjs",
+    "replay": "node replay.mjs"
   },
   "keywords": [],
   "author": "",
