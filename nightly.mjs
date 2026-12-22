@@ -18,6 +18,11 @@ export function failureKind(error){
   if(error instanceof SyntaxError)return 'Malformed model response';
   if(error?.killed||error?.name==='TimeoutError')return 'Timeout';
   if(error?.code==='ECONNREFUSED'||error?.cause?.code==='ECONNREFUSED')return 'Connection refused';
+  if(error?.name==='AbortError')return 'Request cancelled';
+  if(error?.name==='ZodError')return 'Response schema mismatch';
+  if(error?.cause?.code==='ECONNRESET')return 'Connection reset';
+  if(error instanceof TypeError)return 'Type error';
+  if(error instanceof RangeError)return 'Range error';
   return 'Worker error';
 }
 export async function safeReview(fn,id,log){
@@ -45,14 +50,14 @@ export async function executeCase(dir,item,sonar,log) {
   const codes=await stage('baseline',()=>baseline(item))();
   if(codes[1]) return {...base,codes,detected:true,reason:'Already caught by existing tests'};
   const jobs={
-    inspect:stage('inspect',()=>inspect(item,findings)),
+    inspect:stage('inspect',()=>inspect(item,findings,log)),
     repair:stage('repair',()=>repair(item,saved('inspect'))),
     verify:stage('verify',()=>discover({
       id,step,log,
       repair:(feedback,used)=>feedback?repair(item,saved('inspect'),feedback,used):saved('repair'),
       verify:p=>verifyProposal(source,tests,item,p)
     })),
-    review:stage('review',()=>safeReview(()=>review(rule,saved('verify').assertion,saved('verify').verified,saved('verify').reason),id,log))
+    review:stage('review',()=>safeReview(()=>review(rule,saved('verify').assertion,saved('verify').verified,saved('verify').reason,saved('verify').proposal),id,log))
   };
   const flow=await workflow(dir,jobs);
   if(flow.status!=='succeeded') throw Error('Omega failed');

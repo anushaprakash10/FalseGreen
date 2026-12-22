@@ -1,3 +1,5 @@
+import {brief,matches} from './summary.js';
+import {historyRows,renderHistory} from './history.js';
 import {runFacts,clockText} from './facts.js';
 import {renderChart} from './activity.js';
 import {renderList,renderLog} from './log.js';
@@ -17,14 +19,6 @@ function route(){
   el('report').hidden=tab!=='#report';
   document.querySelector('.grid').hidden=tab==='#live';
   globalThis.scrollTo(0,0);
-}
-function matches(r,filter){
-  if(filter==='all')return true;
-  if(r.pending)return false;
-  if(filter==='caught')return r.detected;
-  if(filter==='escalated')return r.verified&&r.escalated;
-  if(filter==='nominated')return r.verified&&r.escalated===false;
-  return !r.detected&&r.verified===(filter==='yes');
 }
 function showCases(){
   const filter=el('filter').value;
@@ -49,21 +43,24 @@ function overview(m,results,events){
   const verified=results.filter(r=>r.verified).length;
   const gate=latest??m.sonar;
   const elapsed=Math.floor((Date.parse(end)-Date.parse(start))/1000);
-  set('status',(m.archived?'Archive · ':'')+mode+' · '+(stale?'no recent activity':status)+(m.restarts?' · resumed':''));
+  set('status',(m.archived?'Archive · ':'')+mode+' · '+(stale?'no recent activity':status)+(m.restarts?' · resumed':'')+(m.failed?' · with errors':''));
   set('revision',revision.slice(0,7)+(m.dirty?' + edits':''));
   set('total',results.length+' / '+ids.length);
   set('verified',verified);
   const caught=results.filter(r=>r.detected).length;
-  const held=results.length-verified-caught;
+  const failed=results.filter(r=>r.failed).length;
+  const held=results.length-verified-caught-failed;
+  set('health',brief(m,events));
+  el('failures').hidden=!failed;
+  set('failures','Inspect failed cases ('+failed+')');
   const flagged=results.filter(r=>r.verified&&r.escalated).length;
   set('held',held);
-  const {retries,restarts,maxGapMs,spanMs}=runFacts(events);
+  const {restarts,maxGapMs,spanMs}=runFacts(events);
   set('timing','Recorded work '+clockText(spanMs)+' · Longest event gap '+clockText(maxGapMs)+' · Restarts '+restarts);
   set('brief',ended?verified+' proposed tests caught deliberate changes the original suite missed.'+(caught?' Already covered by existing tests — '+caught+'.':''):'Testing small changes on disposable copies of the checkout code.');
   set('handoff',[
     flagged?flagged+' verified cases flagged by the Reviewer.':'',
     held?held+' proposals withheld before review.':'',
-    retries?retries+' automatic '+(retries===1?'retry.':'retries.'):'',
     mode==='rehearsal'?'Practice run only.':'',
     'Gate at run time. Each patch needs a separate check.'
   ].filter(Boolean).join(' '));
@@ -72,7 +69,7 @@ function overview(m,results,events){
   set('gate',gate.eligible?'Passed on main':gate.gate==='OK'?'Unconfirmed':gate.gate);
   el('gate').className=gate.eligible?'ok':'tag';
   let decision='Awaiting final scan. Proposals stay local.';
-  if(ended)decision=gate.eligible?reviewable+' ready to review. Nothing merged.':'Proposals held. Check the main revision and gate.';
+  if(ended)decision=gate.eligible?reviewable+' nominated for human review at handoff.':'Proposals held. Check the main revision and gate.';
   if(status==='interrupted')decision='Shift interrupted. All proposals held.';
   set('decision',decision);
   set('start',start.slice(11,19));
@@ -104,6 +101,13 @@ el('download').onclick=()=>{
   link.download='falsegreen-'+data.manifest.mode+'.md';
   link.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+renderHistory(el('history'),historyRows);
+el('failures').onclick=()=>{
+  el('filter').value='failed';
+  location.hash='#evidence';
+  showCases();
+  el('filter').focus();
 };
 el('filter').onchange=showCases;
 globalThis.addEventListener('hashchange',route);

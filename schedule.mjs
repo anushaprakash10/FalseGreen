@@ -1,7 +1,3 @@
-export function correction(proposal) {
-  return `The expected value failed on the original. Recalculate for the same input from the contract. Previous rejected proposal: ${proposal}`;
-}
-
 export function prioritize(items, sonar, completedIds = new Set()) {
   return [...items].sort((a, b) => {
     const aIssues = sonar.issues.filter(issue => issue.file === a.file);

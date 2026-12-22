@@ -1,3 +1,5 @@
+import {brief} from './summary.js';
+import {historyRows,historyText} from './history.js';
 import {runFacts,clockText} from './facts.js';
 import {handoff,digest,reasonText,plainText,codeBlock,tally,gateState} from './handoff.js';
 
@@ -14,10 +16,15 @@ export function report(manifest, results,events=[]) {
     plainText(m.start??'Start unknown',40)+' → '+plainText(m.ended??'In progress',40),
     'Commit '+plainText(m.revision??'unknown',64)+(m.dirty?' with local edits':''),
     handoff(results,events,m),
+    '## Run health',
+    ...brief(m,events).split('\n').map(line=>plainText(line)),
     '## Run',
     digest(results,events),
     'First experiment to last completion '+clockText(facts.spanMs)+' · longest gap between logged events '+clockText(facts.maxGapMs)+' · retries '+facts.retries+' · restarts '+facts.restarts,
     m.mode==='overnight'?'Six-hour duration check '+(m.timeMet?'met':'not met')+'. Inspect the UTC log for interruptions.':'',
+    '## Historical replays',
+    historyText(historyRows),
+    'Each night used a different case set. These counts measure deliberate changes caught by the tests.',
     '## Limitations',
     'Each test pins the current behaviour of the sample code. Check it against the intended business policy. Reviewer nominations are advisory model output, and a person decides every line. Patch lines get no SonarQube scan until a pull request runs one. The worker never merges changes.',
     nextStep(m),
