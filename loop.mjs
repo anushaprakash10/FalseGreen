@@ -1,6 +1,4 @@
-import {correction} from './schedule.mjs';
 export async function discover({step, repair, verify, log, id}) {
-  let corrected=false;
   const used=new Set();
   let feedback = '';
   for (let n = 1; n <= 3; n++) {
@@ -12,11 +10,6 @@ export async function discover({step, repair, verify, log, id}) {
       return fresh;
     });
     const {reason,verified}=proof;
-    if(!verified && !corrected && n<3 && reason==='Rejected by original — human review required'){
-      corrected=true;
-      feedback+=correction(proposal)+'\n';
-      continue;
-    }
     if (verified || !['invalid','survivor'].includes(reason) || n===3) {
       return { ...proof, proposal, attempts: n };
     }

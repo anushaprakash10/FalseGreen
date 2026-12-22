@@ -2,6 +2,12 @@
 
 What happens if free shipping starts one cent too late? FalseGreen tests the tests. It runs small boundary changes against a checkout sample in disposable directories, asks for one new assertion, then compares outcomes on clean copies.
 
+[Second overnight report](runs/shift-176f024/morning.md) · [UTC log](runs/shift-176f024/events.jsonl) · [Replay results](docs/second-replay.json)
+
+On the second night, 23 new assertions caught 24 extra seeded changes across 267 money-formatting cases. Four cases ended in Inspector errors. Run `node second-replay.mjs` in a full clone to compare 1 detection before with 25 after. Many checks repeat boundary inputs across currencies. Each night covered different cases.
+
+In future runs the Omega Inspector chooses a money input from the allowed domain. After two malformed responses, it records a fallback and supplies a general strategy. Service failures still surface. For verified money-formatting proposals, the Reviewer checks decimal placement against the written rule using integer digits. It also asks the model to predict the formatted text without seeing the candidate output. Disagreements require manual review. A small local 8B probe held two of three correct assertions. A hold means the model could not confirm the output. Historical decisions remain unchanged.
+
 ## The last day for a refund
 
 A customer asks for a refund on day 30. Changing `<=` to `<` quietly denies it. The checkout tests stayed green. Tirion first tried day 31, which both implementations rejected. Omega sent that outcome back. Tirion tried day 30, and only the altered copy failed. See the [actual attempts](runs/shift-145f07d/review/refund.md).
@@ -14,11 +20,11 @@ A customer asks for a refund on day 30. Changing `<=` to `<` quietly denies it. 
 | 799 completed · 1,009 unstarted at cutoff | [Original report](runs/shift-145f07d/morning.md) · [Original appendix](runs/shift-145f07d/evidence.md) |
 | 96 verified · 34 held by Reviewer · 62 nominated | [Updated report](runs/shift-145f07d/review/morning.md) · [Review rationales](runs/shift-145f07d/review/evidence.md) · [Patch](runs/shift-145f07d/proposals.patch) |
 
-[Saved Omega replay](docs/replay.json) · [PR 3 check](docs/pr-3.jsonl) · [Recovery drill](docs/recovery.md) · [Second shift plan](docs/second-shift.md)
+[Saved Omega replay](docs/replay.json) · [PR 3 check](docs/pr-3.jsonl) · [Recovery drill](docs/recovery.md) · [Second shift results](docs/second-shift.md)
 
 ### Reproduce the comparison
 
-Use Node 24 in a full Git clone with commit `145f07d` available. After `npm ci`, run `npm run dashboard` to browse the archived results on a fresh checkout. Run `npm run replay` to have Omega check case order and duration, compare both suites on disposable copies and verify the nominated tests' targets. This path needs no model or API key. It executes the trusted checkout sample. Allow several minutes. A new local run takes priority over the archive.
+Use Node 24 in a full Git clone with commits `145f07d` and `176f024` available. After `npm ci`, run `npm run dashboard` to browse the archived results on a fresh checkout. Run `npm run replay` to have Omega check case order and duration, compare both suites on disposable copies and verify the nominated tests' targets. This path needs no model or API key. It executes the trusted checkout sample. Allow several minutes. A new local run takes priority over the archive.
 
 The patch tests this store’s explicit display snapshot, including zero decimal places for ALL, COP and HUF. Check that policy before using it elsewhere. The overnight run generated no successful direct precision fixes. It verified only two of 436 fractional currency formatting cases. Of the 695 automatic rejections, 638 failed on the original. The updated report was regenerated from the original outcomes after the shift. The original evidence has been preserved.
 
@@ -143,7 +149,7 @@ This uses caffeinate -i for the worker lifetime. Leave the worker, model and che
 
 - runs/overnight-*/events.jsonl records UTC handoffs, attempts and results. manifest.json records the commit, queue, timestamps, restarts and gate snapshots. Inspect these before publishing evidence. Keep model transcripts, checkpoints and machine paths private.
 - morning.md and the dashboard summarize evidence. Open an experiment for the mutation and four process exit codes. A failed worker, a pre-existing detection or an unexpected suggestion never earns verification. After three consecutive worker failures the worker checks Ollama with backoff, retries if available and pauses with a partial report on persistent failure. Detailed outcomes live in evidence.md.
-- The scheduler prioritizes files with more unresolved findings from the first 100 returned by SonarQube. Inspector receives matching rule IDs. Tirion drafts the assertion. The deterministic verifier runs only allowlisted assertions. Omega Inspector and Reviewer run via runAgent inside workflow tools. Reviewer escalation vetoes patch export. Tirion sees the source, mutation, current tests and strategy. A temporary loopback adapter requests typed JSON from Ollama. Only validated literals are compiled. Within three attempts, invalid proposals and surviving mutations can be revised. A proposal rejected by the original gets one correction if budget remains. Tirion receives its own rejected proposal and no observed output. The final decision requires local verification and matching green main analyses at both ends. A missing final analysis holds all proposals. Unpublished tests have no independent cloud gate. Review before applying.
+- The scheduler prioritizes files with more unresolved findings from the first 100 returned by SonarQube. Inspector receives matching rule IDs. Tirion drafts the assertion. The deterministic verifier runs only allowlisted assertions. Omega Inspector and Reviewer run via runAgent inside workflow tools. Reviewer escalation vetoes patch export. Tirion sees the source, mutation, current tests and strategy. A temporary loopback adapter requests typed JSON from Ollama. Only validated literals are compiled. Within three attempts, invalid proposals and surviving mutations can be revised. A proposal rejected by the original goes directly to human review. The second shift recorded zero successful expected-value corrections in 239 attempts. The final decision requires local verification and matching green main analyses at both ends. A missing final analysis holds all proposals. Unpublished tests have no independent cloud gate. Review before applying.
 - The dashboard is local and read-only. Export saves a Markdown copy in your browser downloads. To stop the server press Ctrl+C. Never commit the entire runs directory.
 
 ### Benchmark

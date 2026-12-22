@@ -74,3 +74,7 @@ Tirion session sess_3bab12d0f373b3d4 drafted correction feedback and queue prior
 Claude Desktop also identified and corrected duplicate proof logging on checkpoint reuse and added a regression for interrupted retries. A crash before a checkpoint is saved can still cause unfinished work to be retried.
 
 Tirion session `sess_4f0bbc31355a9ca6` drafted the local model selector, template renderer, installed digest lookup and resume comparison with local 4B. Codex tightened template and checkpoint validation, wired the module into both workers and added regression checks. Claude Desktop reviewed the paired comparison and recommended opt-in 8B and restart safeguards.
+
+### Second-night follow-up
+
+Local Tirion with Qwen3 4B drafted the contract guard (`sess_ca0a89c464410b98`), health summary (`sess_9959406f08968894`), Inspector retry and review policy (`sess_3dfe3223ab087761`) and replay display (`sess_6ce6f2a3976c1cfa`). The overnight Tirion worker supplied the 23 assertions. Codex corrected parsing, decimal placement, event counts, reviewer vetoes and rendering, integrated the changes, and added regression tests. Claude Desktop reviewed the changes independently.

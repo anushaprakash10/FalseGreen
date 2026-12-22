@@ -31,35 +31,14 @@ async function shift(reasons){
   return {result,feedbacks,attempts,calls};
 }
 
-test('one correction after a rejection by the original, without the answer',async()=>{
-  const {result,feedbacks,attempts,calls}=await shift([ORIGINAL,undefined]);
-  assert.equal(calls,2);
-  assert.equal(result.verified,true);
-  assert.equal(result.attempts,2);
-  assert.deepEqual(attempts,[1,2]);
-  assert.equal(feedbacks[0],'');
-  assert.match(feedbacks[1],/original/i);
-  assert.ok(!feedbacks[1].includes(SECRET),'feedback must not reveal the original output');
-});
-
-test('a second rejection by the original stops',async()=>{
-  const {result,calls}=await shift([ORIGINAL,ORIGINAL,undefined]);
-  assert.equal(calls,2);
-  assert.equal(result.verified,false);
-  assert.equal(result.reason,ORIGINAL);
-  assert.equal(result.attempts,2);
-});
-
-test('the correction stays within three attempts',async()=>{
-  for(const reasons of [[ORIGINAL,'survivor','survivor',undefined],['invalid','survivor',ORIGINAL,undefined],['invalid',ORIGINAL,'invalid',undefined]]){
-    const {result,calls}=await shift(reasons);
-    assert.equal(calls,3,reasons.join(','));
-    assert.equal(result.attempts,3);
+test('original rejection stops without leaking output or requesting a correction',async()=>{
+  for (const prefix of [[],['survivor'],['invalid','survivor']]){
+    const {result,feedbacks,calls}=await shift([...prefix,ORIGINAL,undefined]);
+    assert.equal(calls,prefix.length+1);
     assert.equal(result.verified,false);
+    assert.equal(result.reason,ORIGINAL);
+    assert.ok(!feedbacks.join('').includes(SECRET));
   }
-  const {result,calls}=await shift(['invalid',ORIGINAL,undefined]);
-  assert.equal(calls,3);
-  assert.equal(result.verified,true);
 });
 
 test('other failures get no retry',async()=>{
@@ -79,7 +58,7 @@ test('other failures get no retry',async()=>{
 // Checkpointed steps shared across simulated processes, like state.mjs: a saved step is returned without running.
 async function resumable(saved,crashAt,logs=[]){
   const feedbacks=[];
-  const reasons=[ORIGINAL,'survivor',undefined];
+  const reasons=['invalid','survivor',undefined];
   const result=await discover({
     id:'case',
     step:async(name,fn)=>{
@@ -115,7 +94,7 @@ test('reused proof steps are not logged again after a resume',async()=>{
 
   const resumed=await resumable(saved);
   assert.deepEqual(resumed.logs,['proof-2','proof-3'],'only fresh proofs are logged');
-  assert.match(resumed.feedbacks[0],/failed on the original/,'correction feedback is rebuilt from the saved proof');
+  assert.match(resumed.feedbacks[0],/Invalid JSON/,'retry feedback is rebuilt from the saved proof');
   assert.deepEqual(resumed.feedbacks,reference.feedbacks.slice(1));
   assert.deepEqual(resumed.result,reference.result);
 

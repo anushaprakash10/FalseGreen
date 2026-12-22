@@ -13,21 +13,23 @@ const manifest=JSON.parse(read('manifest.json'));
 const results=JSON.parse(read('results.json'));
 const events=read('events.jsonl').trim().split('\n').map(JSON.parse);
 const files=['check','postal-check','money-check'];
-const original=name=>execFileSync('/usr/bin/git',['show',base+':sample/'+name+'.mjs'],{encoding:'utf8'});
+const original=(name,revision=base)=>execFileSync('/usr/bin/git',['show',revision+':sample/'+name+'.mjs'],{encoding:'utf8'});
 function replayItems(){
   const old=new Map();
   for(const name of files){
     const tests=original(name);
-    const expanded=readFileSync('sample/'+name+'.mjs','utf8');
+    const expanded=original(name,'176f0242642dc4b27da31ab786c2aa079bbf7c78');
+    const current=readFileSync('sample/'+name+'.mjs','utf8');
     assert.ok(expanded.startsWith(tests),'Unexpected test change');
-    old.set(expanded,tests);
+    assert.ok(current.startsWith(expanded),'First-shift assertions changed');
+    old.set(current,{tests,expanded});
   }
   const byId=new Map(corpus().map(item=>[item.id,item]));
   return results.map(({id,file,from,to})=>{
     const item=byId.get(id);
     assert.deepEqual([item.file,item.from,item.to],[file,from,to]);
     assert.ok(old.has(item.tests));
-    return {...item,tests:old.get(item.tests),expanded:item.tests};
+    return {...item,...old.get(item.tests)};
   });
 }
 const dir=mkdtempSync('runs/replay-');
