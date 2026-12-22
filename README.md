@@ -6,7 +6,7 @@ What happens if free shipping starts one cent too late? FalseGreen tests the tes
 
 On the second night, 23 new assertions caught 24 extra seeded changes across 267 money-formatting cases. Four cases ended in Inspector errors. Run `node second-replay.mjs` in a full clone to compare 1 detection before with 25 after. Many checks repeat boundary inputs across currencies. Each night covered different cases.
 
-In future runs the Omega Inspector chooses a money input from the allowed domain. After two malformed responses, it records a fallback and supplies a general strategy. Service failures still surface. For verified money-formatting proposals, the Reviewer checks decimal placement against the written rule using integer digits. It also asks the model to predict the formatted text without seeing the candidate output. Disagreements require manual review. Historical decisions remain unchanged.
+In future runs the Omega Inspector chooses a money input from the allowed domain. After two malformed responses, it records a fallback and supplies a general strategy. Service failures still surface. For verified money-formatting proposals, the Reviewer checks decimal placement against the written rule using integer digits. It also asks the model to predict the formatted text without seeing the candidate output. Disagreements require manual review. A small local 8B probe held two of three correct assertions. A hold means the model could not confirm the output. Historical decisions remain unchanged.
 
 ## The last day for a refund
 

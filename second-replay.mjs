@@ -25,7 +25,7 @@ assert.deepEqual(cases.map(e=>e.id),ids);
 const prior=new Set(JSON.parse(readFileSync('runs/shift-145f07d/results.json')).map(r=>r.id));
 assert.ok(ids.every(id=>!prior.has(id)));
 
-const baseline=name=>execFileSync('git',['show',revision+':sample/'+name+'.mjs'],{encoding:'utf8'});
+const baseline=name=>execFileSync('/usr/bin/git',['show',revision+':sample/'+name+'.mjs'],{encoding:'utf8'});
 const tests=baseline('money-check');
 const source=baseline('money');
 const additions=read('proposals.patch').split('\n').filter(line=>line.startsWith('+assert.equal(')).map(line=>line.slice(1));
