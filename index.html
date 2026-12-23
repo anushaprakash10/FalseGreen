@@ -35,6 +35,7 @@ aside{padding:18px 22px;background:#fbe8cd;border-radius:8px;margin:15px 0}
 .hero h1,.hero p,.hero a{display:block;max-width:61%}
 .hero h1{font-size:clamp(36px,5.6vw,71px)}
 @media(max-width:780px){.hero h1,.hero p,.hero a{max-width:none}.tag{font-size:12px}}
+.balance{background:#e4eee8;border-left:4px solid #106256;padding:14px 18px;max-width:none;margin:22px 0 0;font-size:16px}
 </style>
   <header><b>FalseGreen / Morning brief</b><nav><a href="index.html" aria-current="page">21 Dec · 4B</a><a href="second.html" >22 Dec · 8B</a></nav></header>
   <main><div class="hero"><div class="tag">overnight · 21 Dec, 08:02:23 IST</div>
@@ -60,9 +61,10 @@ aside{padding:18px 22px;background:#fbe8cd;border-radius:8px;margin:15px 0}
   <p><small>Generated later from archived results and logs · qwen3:4b · 145f07d · complete</small></p>
   <div class="row"><a href="https://github.com/anushaprakash10/FalseGreen/blob/main/runs/shift-145f07d/morning.md">Original report ↗</a><a href="https://github.com/anushaprakash10/FalseGreen/blob/main/runs/shift-145f07d/events.jsonl">Event log ↗</a>
   <a href="https://github.com/anushaprakash10/FalseGreen/blob/main/runs/shift-145f07d/proposals.patch">Review patch ↗</a><a href="https://github.com/anushaprakash10/FalseGreen/blob/main/runs/shift-145f07d/manifest.json">Manifest ↗</a></div>
+  <p class="balance"><b>799 finished</b> = 96 verified + 695 rejected + 8 already caught + 0 worker errors</p>
   <section class="grid"><div><h2>96 verified</h2>
-  <p>62 nominated · 34 held for a second look.</p>
-  <p>SonarQube · Main quality gate OK at start → OK at end, same commit. Existing tests already caught 8 changes.</p></div>
+  <p>Within this group · 62 nominated by Omega · 34 held for a second look.</p>
+  <p>SonarQube · Main quality gate OK at start → OK at end, same commit. The proof requires a test to pass on the original and catch the altered copy.</p></div>
   <div><h2>695 rejected</h2><p>0 worker errors · 0 case retries · 0 restarts · 1009 unfinished.</p>
   <p>638 · The expected value failed on the original code<br>55 · The proposal had missing or invalid arguments or an invalid result type<br>2 · The proposed test also passed on the altered code</p>
   </div></section>

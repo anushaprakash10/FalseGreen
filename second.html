@@ -35,6 +35,7 @@ aside{padding:18px 22px;background:#fbe8cd;border-radius:8px;margin:15px 0}
 .hero h1,.hero p,.hero a{display:block;max-width:61%}
 .hero h1{font-size:clamp(36px,5.6vw,71px)}
 @media(max-width:780px){.hero h1,.hero p,.hero a{max-width:none}.tag{font-size:12px}}
+.balance{background:#e4eee8;border-left:4px solid #106256;padding:14px 18px;max-width:none;margin:22px 0 0;font-size:16px}
 </style>
   <header><b>FalseGreen / Morning brief</b><nav><a href="index.html" >21 Dec · 4B</a><a href="second.html" aria-current="page">22 Dec · 8B</a></nav></header>
   <main><div class="hero"><div class="tag">overnight · 22 Dec, 05:41:03 IST</div>
@@ -60,9 +61,10 @@ aside{padding:18px 22px;background:#fbe8cd;border-radius:8px;margin:15px 0}
   <p><small>Generated later from archived results and logs · qwen3:8b · 176f024 · complete</small></p>
   <div class="row"><a href="https://github.com/anushaprakash10/FalseGreen/blob/main/runs/shift-176f024/morning.md">Original report ↗</a><a href="https://github.com/anushaprakash10/FalseGreen/blob/main/runs/shift-176f024/events.jsonl">Event log ↗</a>
   <a href="https://github.com/anushaprakash10/FalseGreen/blob/main/runs/shift-176f024/proposals.patch">Review patch ↗</a><a href="https://github.com/anushaprakash10/FalseGreen/blob/main/runs/shift-176f024/manifest.json">Manifest ↗</a></div>
+  <p class="balance"><b>267 finished</b> = 23 verified + 239 rejected + 1 already caught + 4 worker errors</p>
   <section class="grid"><div><h2>23 verified</h2>
-  <p>23 nominated · 0 held for a second look.</p>
-  <p>SonarQube · Main quality gate OK at start → OK at end, same commit. Existing tests already caught 1 changes.</p></div>
+  <p>Within this group · 23 nominated by Omega · 0 held for a second look.</p>
+  <p>SonarQube · Main quality gate OK at start → OK at end, same commit. The proof requires a test to pass on the original and catch the altered copy.</p></div>
   <div><h2>239 rejected</h2><p>4 worker errors · 6 case retries · 0 restarts · 1541 unfinished.</p>
   <p>239 · The expected value failed on the original code</p>
   <p>0 of 239 expected-value corrections worked. Check the rule before retrying.</p></div></section>
