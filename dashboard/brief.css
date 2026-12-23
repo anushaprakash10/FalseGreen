@@ -34,3 +34,4 @@ aside{padding:18px 22px;background:#fbe8cd;border-radius:8px;margin:15px 0}
 .hero h1,.hero p,.hero a{display:block;max-width:61%}
 .hero h1{font-size:clamp(36px,5.6vw,71px)}
 @media(max-width:780px){.hero h1,.hero p,.hero a{max-width:none}.tag{font-size:12px}}
+.balance{background:#e4eee8;border-left:4px solid #106256;padding:14px 18px;max-width:none;margin:22px 0 0;font-size:16px}

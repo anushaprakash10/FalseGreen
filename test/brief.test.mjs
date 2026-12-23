@@ -6,6 +6,8 @@ import {ledger} from '../ledger.mjs';
 
 test('both archived briefs reconcile with the original evidence and expose every case',()=>{
   const first=morningPage(archive(0)), second=morningPage(archive(1));
+  assert.ok(first.includes('799 finished</b> = 96 verified + 695 rejected + 8 already caught + 0 worker errors'));
+  assert.ok(second.includes('267 finished</b> = 23 verified + 239 rejected + 1 already caught + 4 worker errors'));
   assert.match(first,/62 unique tests/);
   assert.match(first,/34 held/);
   assert.match(first,/8 → 98/);

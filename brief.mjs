@@ -79,9 +79,10 @@ export function morningPage({manifest:m,events,results,archive:a},externalCss=fa
   <p><small>${a?'Generated later from archived results and logs':'Run snapshot'} · ${esc(model)} · ${esc(m.revision?.slice(0,7))} · ${esc(m.status)}</small></p>
   <div class="row"><a href="${base}morning.md">Original report ↗</a><a href="${base}events.jsonl">Event log ↗</a>
   ${m.patch?'<a href="'+base+'proposals.patch">Review patch ↗</a>':''}<a href="${base}manifest.json">Manifest ↗</a></div>
+  <p class="balance"><b>${t.settled} finished</b> = ${t.verified} verified + ${t.rejectedCount} rejected + ${t.detected.length} already caught + ${t.failed.length} worker errors</p>
   <section class="grid"><div><h2>${t.verified} verified</h2>
-  <p>${t.nominated.length} nominated · ${t.reviewerHeld.length} held for a second look.</p>
-  <p>SonarQube · ${esc(gate.text)} Existing tests already caught ${t.detected.length} changes.</p></div>
+  <p>Within this group · ${t.nominated.length} nominated by Omega · ${t.reviewerHeld.length} held for a second look.</p>
+  <p>SonarQube · ${esc(gate.text)} The proof requires a test to pass on the original and catch the altered copy.</p></div>
   <div><h2>${t.rejectedCount} rejected</h2><p>${t.failed.length} worker errors · ${stats.retries} case retries · ${runFacts(events).restarts} restarts · ${Math.max(0,count-t.settled)} unfinished.</p>
   <p>${[...t.rejected.entries()].map(([reason,rows])=>rows.length+' · '+esc(reason)).join('<br>')}</p>
   ${stats.corrections?'<p>'+stats.recovered+' of '+stats.corrections+' expected-value corrections worked. Check the rule before retrying.</p>':''}</div></section>
