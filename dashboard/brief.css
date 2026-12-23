@@ -1,0 +1,37 @@
+*{box-sizing:border-box}
+body{margin:0;color:#182338;background:#faf8f1;font:17px/1.52 system-ui,sans-serif}
+main,header{width:min(94%,990px);margin:auto}
+header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:1em;flex-wrap:wrap}
+header{padding:22px 0}
+a{color:#106256;text-underline-offset:4px}
+nav a{font-size:15px;padding:6px}
+[aria-current]{background:#193d39;color:white;border-radius:5px;padding:6px 14px}
+.hero{position:relative;padding:42px 5%;background:linear-gradient(125deg,#111d34 30%,#493b6b 82%,#9a565d);color:white;border-radius:16px;isolation:isolate}
+.hero svg{position:absolute;width:39%;right:3%;top:15%;z-index:-1}
+small,time,code,.tag{font:14px/1.55 ui-monospace,monospace}
+.tag{letter-spacing:.08em;text-transform:uppercase;color:#ffcf92}
+h1,h2,.number{font:normal clamp(36px,6vw,76px)/1.06 Georgia,serif;letter-spacing:-.045em;margin:16px 0}
+h2{font-size:clamp(28px,4vw,43px)}
+.hero p{color:#e6e6ff;margin:8px 0}
+.hero a{color:#9bf2d8;font-weight:600}
+section{padding:24px 1%;border-bottom:1px solid #c6c9be}
+p{max-width:76ch;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5%}
+.number{color:#0c6654}
+details{border-top:1px solid #d6d8ce;padding:10px 0}
+details details{padding-left:16px}
+summary{cursor:pointer;font-weight:600;padding:5px 0}
+summary:hover,a:hover{color:#b04c20}
+pre,code,summary,footer{overflow-wrap:anywhere;white-space:pre-wrap}
+pre{padding:14px;color:#f5faf8;background:#17293d;border-radius:6px;font:15px/1.6 monospace}
+time{color:#704033}
+ol{list-style:none;padding:0}
+li{border-left:2px solid #e4b574;padding:6px 16px}
+footer{padding:28px 0 60px}
+footer small{max-width:100%}
+aside{padding:18px 22px;background:#fbe8cd;border-radius:8px;margin:15px 0}
+@media(max-width:780px){.grid{display:block}.hero svg{position:static;width:65%;display:block;margin:auto}.hero{padding:22px}body{font-size:16px}header,nav{gap:6px}main,header{width:91%}.number{font-size:52px}details details{padding-left:7px}}
+.hero h1,.hero p,.hero a{display:block;max-width:61%}
+.hero h1{font-size:clamp(36px,5.6vw,71px)}
+@media(max-width:780px){.hero h1,.hero p,.hero a{max-width:none}.tag{font-size:12px}}
+.balance{background:#e4eee8;border-left:4px solid #106256;padding:14px 18px;max-width:none;margin:22px 0 0;font-size:16px}

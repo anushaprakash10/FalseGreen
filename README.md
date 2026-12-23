@@ -2,6 +2,18 @@
 
 What happens if free shipping starts one cent too late? FalseGreen tests the tests. It runs small boundary changes against a checkout sample in disposable directories, asks for one new assertion, then compares outcomes on clean copies.
 
+**[While you slept · Open the interactive morning brief](https://anushaprakash10.github.io/FalseGreen/)** · [Watch the 2-minute demo](https://youtu.be/Vr6n4_a1IMA)
+
+Start with the refund question, then open the cases Omega held. Look for the Australian postcode the Reviewer misread. Switch to 22 December for the four errors and the correction attempts that went nowhere.
+
+### How the brief is made
+
+The two public pages were generated after the shifts from their archived logs, manifests and results (the second shift uses its evidence appendix). The original Markdown reports are preserved. Later replay and merge outcomes are marked separately. Use a full checkout and Node 24 to run `node archive-brief.mjs`, then open `runs/brief-site/index.html`. No models, account or new overnight run required.
+
+Future completed batches write a standalone `morning.html` alongside `morning.md` and the case evidence. Open it in the same folder so the relative links work. The local dashboard also offers the current brief and both archived nights. New runs stay local. The HTML contains test inputs, assertions and model explanations, so review it before sharing. Only the archived pages include subsequent outcomes and the first night's recorded refund exercise.
+
+Tirion drafted the milestone and decision helpers (sessions `sess_33b4ad94e64adfdd` and `sess_67e256c77445802a`). Codex corrected event matching, completed escaping, and built the report UI, archive adapter, tests and integration. Claude Opus suggested the decision queue, failure breakdown and two-night view.
+
 [Second overnight report](runs/shift-176f024/morning.md) · [UTC log](runs/shift-176f024/events.jsonl) · [Replay results](docs/second-replay.json)
 
 On the second night, 23 new assertions caught 24 extra seeded changes across 267 money-formatting cases. Four cases ended in Inspector errors. Run `node second-replay.mjs` in a full clone to compare 1 detection before with 25 after. Many checks repeat boundary inputs across currencies. Each night covered different cases.

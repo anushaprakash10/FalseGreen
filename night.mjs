@@ -1,3 +1,4 @@
+import {morningPage} from './brief.mjs';
 import {checkResume} from './model.mjs';
 import {retryGate,recoverModel} from './outages.mjs';
 import {buildPatch} from './patch.mjs';
@@ -57,6 +58,12 @@ async function runBatch(dir,manifest,items,log) {
   writeFileSync(dir+'/morning.md',report(updated,results,events));
   save(dir+'/manifest.json',updated);
   log(updated.status,{count:results.length,gate:latest.gate,reviewable:updated.reviewable,timeMet:updated.timeMet});
+  try {
+    const records=readFileSync(dir+'/events.jsonl','utf8').trim().split('\n').map(line=>JSON.parse(line));
+    writeFileSync(dir+'/morning.html',morningPage({manifest:updated,events:records,results}));
+  } catch(error) {
+    console.warn('HTML brief unavailable. See morning.md.',error.message);
+  }
   console.log(dir+'/morning.md',updated.verified,'verified',updated.reviewable,'reviewable');
   if(updated.failed || !latest.eligible || (manifest.mode==='overnight'&&!updated.timeMet)) process.exitCode=1;
 }
